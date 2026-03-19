@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國語小高手</title>
+<style>
+/* ══ Reset ══ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-serif; background:#eef2fb; color:#333; }
+
+/* ══ Home ══ */
+#home-page { min-height:100vh; display:flex; flex-direction:column; }
+.home-header {
+  background:linear-gradient(135deg,#4f6ae8,#7c3aed);
+  color:white; padding:2rem; text-align:center;
+  box-shadow:0 3px 14px rgba(79,106,232,.4);
+}
+.home-header h1 { font-size:2rem; font-weight:700; letter-spacing:3px; }
+.home-header p  { opacity:.85; margin-top:.4rem; }
+.home-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1.5rem; max-width:880px; margin:2.5rem auto;
+  padding:0 1.5rem 3rem;
+}
+.home-card {
+  background:white; border-radius:20px; padding:2rem 1.5rem;
+  cursor:pointer; text-align:center; border-top:5px solid transparent;
+  box-shadow:0 4px 18px rgba(0,0,0,.08);
+  transition:transform .22s,box-shadow .22s;
+}
+.home-card:hover { transform:translateY(-6px); box-shadow:0 14px 32px rgba(0,0,0,.14); }
+.home-card.c1 { border-color:#4f6ae8; }
+.home-card.c2 { border-color:#059669; }
+.home-card.c3 { border-color:#d97706; }
+.home-card .icon  { font-size:2.8rem; margin-bottom:.7rem; }
+.home-card .label { font-size:1.4rem; font-weight:700; margin-bottom:.4rem; }
+.home-card .desc  { font-size:.9rem; color:#666; line-height:1.65; }
+
+/* ══ Full-screen page shell (shared by all 3 types) ══ */
+.fs-page { display:none; flex-direction:column; height:100vh; overflow:hidden; }
+.fs-page.active { display:flex; }
+
+.fs-topbar {
+  display:flex; align-items:center; gap:1rem;
+  padding:.5rem 1rem; flex-shrink:0;
+  background:linear-gradient(135deg,#4f6ae8,#7c3aed);
+  color:white; box-shadow:0 2px 10px rgba(79,106,232,.35);
+}
+.fs-topbar-title { font-size:1.05rem; font-weight:700; letter-spacing:1px; }
+.home-back-btn {
+  background:rgba(255,255,255,.2); border:1.5px solid rgba(255,255,255,.5);
+  color:white; padding:.32rem .8rem; border-radius:8px;
+  font-size:.86rem; font-weight:600; font-family:inherit; cursor:pointer;
+  transition:background .18s;
+}
+.home-back-btn:hover { background:rgba(255,255,255,.35); }
+
+.fs-body { display:flex; flex:1; overflow:hidden; }
+
+/* Left: preview */
+.fs-preview {
+  flex:1; background:#d0d0d0; overflow:auto;
+  display:flex; justify-content:flex-start; align-items:flex-start;
+  padding:20px; gap:16px; flex-wrap:nowrap;
+}
+
+/* A4 landscape paper */
+.ws-paper {
+  width:297mm; min-height:210mm; background:white;
+  box-shadow:0 4px 16px rgba(0,0,0,.2);
+  padding:12mm 14mm; flex-shrink:0;
+}
+.ws-hdr {
+  display:flex; justify-content:space-between; align-items:center;
+  border-bottom:2.5px solid #333; padding-bottom:4mm; margin-bottom:5mm;
+}
+.ws-title-ed {
+  font-size:22px; font-weight:800; outline:none; cursor:text; letter-spacing:1px;
+}
+.ws-title-ed:hover { background:#f5f5f5; }
+.ws-info { display:flex; gap:10mm; align-items:center; }
+.ws-info span { font-size:13px; font-weight:500; white-space:nowrap; }
+
+/* Right: control panel */
+.fs-ctrl {
+  width:330px; background:white; border-left:1px solid #ddd;
+  overflow-y:auto; padding:16px; flex-shrink:0;
+  box-shadow:-2px 0 8px rgba(0,0,0,.08);
+}
+.cp-sec { margin-bottom:18px; }
+.cp-lbl { display:block; font-weight:700; margin-bottom:7px; color:#333; font-size:13px; }
+.cp-hint { font-size:11px; color:#999; font-weight:400; }
+.cp-row  { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+.cp-in, .cp-ta {
+  width:100%; padding:8px 10px;
+  border:2px solid #e0e0e0; border-radius:7px;
+  font-size:13px; font-family:inherit; transition:border-color .2s;
+}
+.cp-in:focus, .cp-ta:focus { outline:none; border-color:#667eea; }
+.cp-ta { resize:vertical; line-height:1.85; }
+.cp-select {
+  padding:6px 8px; border:2px solid #e0e0e0; border-radius:6px;
+  font-size:13px; font-family:inherit; background:white; cursor:pointer;
+}
+.cp-select:focus { outline:none; border-color:#667eea; }
+
+.slider { width:calc(100% - 52px); margin-right:8px; }
+.slider-val { font-weight:700; color:#667eea; font-size:13px; }
+
+.word-list {
+  max-height:150px; overflow-y:auto;
+  border:1px solid #eee; border-radius:7px; padding:8px; background:#fafafa;
+}
+.word-item {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:5px 8px; margin-bottom:4px; background:white;
+  border-radius:5px; border:1px solid #eee;
+}
+.wt { font-weight:600; font-size:13px; }
+.wz { font-size:11px; color:#777; margin-left:4px; }
+.del-btn {
+  background:#ff6b6b; color:white; border:none;
+  padding:3px 8px; border-radius:4px; cursor:pointer; font-size:11px;
+}
+.del-btn:hover { background:#ff4040; }
+
+/* Buttons */
+.btn { padding:8px 16px; border:none; border-radius:7px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; transition:all .2s; }
+.btn-blue   { background:linear-gradient(135deg,#667eea,#764ba2); color:white; width:100%; margin-top:8px; }
+.btn-blue:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(102,126,234,.4); }
+.btn-green  { background:#51cf66; color:white; width:100%; padding:11px; font-size:14px; }
+.btn-green:hover { background:#40c057; }
+.btn-sm     { padding:6px 10px; font-size:12px; background:#e8e8e8; color:#333; border-radius:6px; }
+.btn-sm:hover { background:#d4d4d4; }
+.btn-red-sm { background:#ff6b6b; color:white; padding:5px 9px; font-size:12px; }
+.btn-red-sm:hover { background:#ff4040; }
+.btn-row    { display:flex; gap:5px; flex-wrap:wrap; }
+
+.help-box { background:#f0f7ff; border:1px solid #b3d9ff; border-radius:8px; padding:12px; }
+.help-box .ht { font-weight:700; color:#1976d2; margin-bottom:8px; font-size:12.5px; }
+.help-box ul  { padding-left:0; list-style:none; }
+.help-box li  { font-size:11.5px; color:#555; margin-bottom:5px; line-height:1.5; }
+
+/* ══ 圈詞填空 cells ══ */
+.quiz-wrap { display:flex; flex-direction:column; height:calc(210mm - 38mm); }
+.quiz-section {
+  writing-mode:vertical-rl; text-orientation:upright;
+  flex:1; display:flex; flex-direction:column; gap:12px;
+  padding:3mm 0; overflow:hidden;
+}
+.section-divider { height:1px; background:#aaa; flex-shrink:0; }
+.quiz-column { display:flex; flex-direction:row; align-items:flex-start; gap:8px; }
+.vocab-entry { display:flex; align-items:flex-start; gap:3px; }
+.entry-number { font-size:12px; color:#555; writing-mode:horizontal-tb; min-width:17px; }
+.entry-number.invisible { opacity:0; pointer-events:none; }
+.char-container { display:flex; align-items:flex-start; gap:2px; }
+
+.char-box {
+  display:grid; grid-template-columns:1fr 24px;
+  border:2px solid #999; background:white;
+  cursor:pointer; user-select:none;
+  width:calc(var(--cell-size,45px) + 28px);
+  height:calc(var(--cell-size,45px) + 14px);
+  writing-mode:horizontal-tb; overflow:hidden;
+}
+.char-box:hover { background:#f5f5f5; border-color:#667eea; }
+.char-text {
+  display:flex; align-items:center; justify-content:center;
+  font-size:var(--cell-size,45px); font-weight:bold;
+  font-family:'DFKai-SB','標楷體',serif;
+  border-right:2px solid #999; padding:3px; line-height:1;
+}
+.char-text.blank { color:transparent; }
+.zhuyin-container {
+  display:flex; flex-direction:row; align-items:center; justify-content:center;
+  padding:3px 1px; background:#f8f8f8; cursor:pointer; width:24px; overflow:hidden;
+}
+.zhuyin-container:hover { background:#fff9c4; }
+.zhuyin-base { display:flex; flex-direction:column; align-items:center; gap:1px; }
+.zhuyin-char { font-size:11px; line-height:1.1; color:#222; font-weight:700; text-align:center; }
+.zhuyin-char.blank { color:transparent; }
+.zhuyin-tone { font-size:11px; color:#222; font-weight:700; margin-left:1px; }
+.zhuyin-tone.blank { color:transparent; }
+
+/* ══ Text exercise cells (句子/文章) ══ */
+.tb-grid-wrap {
+  display:flex; flex-direction:row-reverse;
+  flex-wrap:wrap; align-items:flex-start;
+  gap:0; row-gap:0;
+}
+.tb-col { display:flex; flex-direction:column; }
+
+/* ── Character cell: all cells SAME width for aligned columns ── */
+.tb-cell {
+  display:grid;
+  grid-template-columns: 1fr calc(var(--tb-size,38px) * 0.46);
+  border:1.5px solid #bbb; background:white;
+  cursor:default; user-select:none;
+  width: calc(var(--tb-size,38px) * 1.46);
+  height: calc(var(--tb-size,38px) * 1.2);
+  writing-mode:horizontal-tb; overflow:hidden;
+  transition:border-color .15s;
+}
+.tb-cell:hover { border-color:#667eea; background:#f8f8ff; }
+.tb-cell.tb-blank { border:2.5px solid #333; background:white; }
+
+/* ── Punctuation: SAME total width, no zhuyin column ── */
+.tb-cell.tb-punct {
+  grid-template-columns: 1fr;
+}
+.tb-cell.tb-punct:hover { border-color:#bbb; background:#fff; }
+.tb-cell.tb-punct .tb-char {
+  border-right:none; cursor:default;
+  font-size: calc(var(--tb-size,38px) * 0.85);
+  color:#555;
+}
+.tb-cell.tb-punct .tb-zy { display:none; }
+
+.tb-char {
+  display:flex; align-items:center; justify-content:center;
+  font-size:var(--tb-size,38px); font-weight:bold;
+  font-family:'DFKai-SB','標楷體',serif;
+  border-right:1px solid #ddd; line-height:1;
+  cursor:pointer;
+}
+.tb-char:hover { background:#eef2ff; }
+.tb-cell.tb-blank .tb-char { color:transparent; }
+
+/* ── Zhuyin: base 垂直疊排，聲調在右側 ── */
+.tb-zy {
+  display:flex; flex-direction:row; align-items:stretch; justify-content:center;
+  font-size: calc(var(--tb-size,38px) * 0.3);
+  line-height:1.15; font-weight:700;
+  color:#333; background:#f8f8f8;
+  overflow:hidden; cursor:pointer; visibility:visible;
+}
+.tb-zy-base { display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; }
+.tb-zy-tone { display:flex; font-size: calc(var(--tb-size,38px) * 0.4); line-height:1; align-items:center; }
+.tb-zy-tone.bottom { align-items:flex-end; }
+.tb-zy-tone.light  { align-items:flex-start; }
+.tb-zy:hover { background:#fff9c4; }
+.tb-nozy { visibility:hidden; cursor:pointer; }
+.tb-nozy:hover { visibility:visible; background:#fff3cd; }
+
+.tb-para-gap { width:12px; align-self:stretch; background:transparent; }
+
+/* Scrollbars */
+.fs-preview::-webkit-scrollbar,
+.fs-ctrl::-webkit-scrollbar,
+.word-list::-webkit-scrollbar { width:7px; height:7px; }
+.fs-preview::-webkit-scrollbar-track,
+.fs-ctrl::-webkit-scrollbar-track,
+.word-list::-webkit-scrollbar-track { background:#f1f1f1; }
+.fs-preview::-webkit-scrollbar-thumb,
+.fs-ctrl::-webkit-scrollbar-thumb,
+.word-list::-webkit-scrollbar-thumb { background:#aaa; border-radius:4px; }
+
+/* ══ Print ══ */
+@media print {
+  body { background:white; }
+  .fs-topbar, .fs-ctrl { display:none !important; }
+  .fs-page { display:flex !important; height:auto !important; overflow:visible !important; }
+  .fs-body { display:block !important; }
+  .fs-preview { background:white !important; padding:0 !important; display:block !important; overflow:visible !important; }
+  .ws-paper { box-shadow:none !important; page-break-after:always; }
+  .tb-cell { background:white !important; }
+  @page { size:A4 landscape; margin:0; }
+}
+
+@media (max-width:900px) {
+  .fs-body { flex-direction:column; }
+  .fs-ctrl { width:100%; max-height:38vh; border-left:none; border-top:1px solid #ddd; }
+  .fs-preview { padding:10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ HOME ══════════ -->
+<div id="home-page">
+  <div class="home-header">
+    <h1>📚 國語小高手</h1>
+    <p>圈詞填空・句子填空・文章填空　出題 × 練習 × 列印</p>
+  </div>
+  <div class="home-grid">
+    <div class="home-card c1" onclick="showPage('ciw')">
+      <div class="icon">🔤</div>
+      <div class="label">圈詞填空</div>
+      <div class="desc">輸入詞語與注音，產生含注音的詞語方格練習單，可單獨挖空國字或注音</div>
+    </div>
+    <div class="home-card c2" onclick="showPage('sent')">
+      <div class="icon">📝</div>
+      <div class="label">句子填空</div>
+      <div class="desc">輸入句子或短文，點擊字格挖空，產生直式欄位練習單</div>
+    </div>
+    <div class="home-card c3" onclick="showPage('art')">
+      <div class="icon">📖</div>
+      <div class="label">文章填空</div>
+      <div class="desc">輸入整篇文章，點擊字格挖空，產生直式文章練習單</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 圈詞填空 ══════════ -->
+<div id="ciw-page" class="fs-page">
+  <div class="fs-topbar">
+    <button class="home-back-btn" onclick="showHome()">← 首頁</button>
+    <span class="fs-topbar-title">🔤 圈詞填空</span>
+  </div>
+  <div class="fs-body">
+    <!-- A4 Preview -->
+    <div class="fs-preview">
+      <div class="ws-paper">
+        <div class="ws-hdr">
+          <div class="ws-title-ed" id="ciwSheetTitle" contenteditable="true">國語圈詞練習單</div>
+          <div class="ws-info">
+            <span>班級：__________</span>
+            <span>姓名：__________</span>
+            <span>得分：__________</span>
+          </div>
+        </div>
+        <div class="quiz-wrap">
+          <div class="quiz-section" id="ciwTop"></div>
+          <div class="section-divider"></div>
+          <div class="quiz-section" id="ciwBottom"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Control panel -->
+    <div class="fs-ctrl">
+      <div class="cp-sec">
+        <label class="cp-lbl">練習單標題</label>
+        <input type="text" class="cp-in" id="ciwTitleInput" value="圈詞練習單">
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">詞彙輸入 <span class="cp-hint">（詞語,注音　每行一個）</span></label>
+        <textarea class="cp-ta" id="ciwVocabInput" rows="7"
+          placeholder="範例：&#10;蘋果,ㄆㄧㄥˊㄍㄨㄛˇ&#10;香蕉,ㄒㄧㄤㄐㄧㄠ&#10;&#10;也支援拼音：&#10;蘋果,ping2guo3"></textarea>
+        <button class="btn btn-blue" onclick="ciwAddWords()">➕ 新增詞彙</button>
+      </div>
+      <div class="cp-sec">
+        <div class="cp-row">
+          <label class="cp-lbl" style="margin:0">已加入的詞彙</label>
+          <button class="btn btn-red-sm btn" onclick="ciwClearAll()">清除全部</button>
+        </div>
+        <div class="word-list" id="ciwWordList">
+          <div style="text-align:center;color:#aaa;padding:12px;font-size:12px">尚無詞彙</div>
+        </div>
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">格子大小</label>
+        <input type="range" class="slider" id="ciwCellSlider" min="30" max="70" value="45">
+        <span class="slider-val" id="ciwCellVal">45px</span>
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">快速挖空</label>
+        <div class="btn-row">
+          <button class="btn btn-sm" onclick="ciwBlankAll('zhuyin')">挖空所有注音</button>
+          <button class="btn btn-sm" onclick="ciwBlankAll('word')">挖空所有國字</button>
+          <button class="btn btn-sm" onclick="ciwBlankAll('show')">全部顯示</button>
+        </div>
+      </div>
+      <div class="cp-sec help-box">
+        <div class="ht">💡 操作說明</div>
+        <ul>
+          <li>🖱️ <strong>右鍵點擊</strong>國字或注音 → 切換挖空</li>
+          <li>✏️ <strong>雙擊注音</strong> → 直接編輯</li>
+          <li>📋 可直接點擊標題編輯</li>
+        </ul>
+      </div>
+      <button class="btn btn-green" onclick="window.print()">🖨️ 列印 / 存PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 句子填空 ══════════ -->
+<div id="sent-page" class="fs-page">
+  <div class="fs-topbar">
+    <button class="home-back-btn" onclick="showHome()">← 首頁</button>
+    <span class="fs-topbar-title">📝 句子填空</span>
+  </div>
+  <div class="fs-body">
+    <div class="fs-preview" id="sent-preview">
+      <div style="color:#aaa;font-size:14px;padding:40px;text-align:center">
+        請在右側輸入文章後按「產生題目」
+      </div>
+    </div>
+    <div class="fs-ctrl">
+      <div class="cp-sec">
+        <label class="cp-lbl">練習單標題</label>
+        <input type="text" class="cp-in" id="sent-title" placeholder="例：【裡理】傻傻分不清">
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">文章 / 句子內容 <span class="cp-hint">（空白行=分段）</span></label>
+        <textarea class="cp-ta" id="sent-text" rows="10"
+          placeholder="直接輸入文章內容，空白行分段落。&#10;&#10;要設定空格注音提示，用【字|注音】標記：&#10;例：店【裡|ㄌㄧˇ】幫忙，心【裡|ㄌㄧˇ】有數。&#10;&#10;產生後可直接點擊字格切換挖空。"></textarea>
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">每欄字數</label>
+        <input type="number" class="cp-in" id="sent-rows" value="10" min="6" max="20" style="width:80px">
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">字格大小</label>
+        <input type="range" class="slider" id="sent-size-slider" min="28" max="52" value="38">
+        <span class="slider-val" id="sent-size-val">38px</span>
+      </div>
+      <div class="cp-sec">
+        <button class="btn btn-blue" style="margin-top:0" onclick="genSent()">🎯 產生題目</button>
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">快速操作</label>
+        <div class="btn-row">
+          <button class="btn btn-sm" onclick="tbBlankMarked('sent')">挖空標記字</button>
+          <button class="btn btn-sm" onclick="tbShowAll('sent')">全部顯示</button>
+        </div>
+      </div>
+      <div class="cp-sec help-box">
+        <div class="ht">💡 操作說明</div>
+        <ul>
+          <li>🖱️ <strong>點擊國字</strong> → 切換挖空/顯示</li>
+          <li>✏️ <strong>點擊注音欄</strong> → 編輯注音（空白欄也可點擊補上）</li>
+          <li>📌 用 <code style="background:#e8f4ff;padding:0 2px;border-radius:2px">【字|注音】</code> 手動標記</li>
+          <li>🖨️ 按列印後選「另存為PDF」</li>
+        </ul>
+      </div>
+      <button class="btn btn-green" onclick="window.print()">🖨️ 列印 / 存PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 文章填空 ══════════ -->
+<div id="art-page" class="fs-page">
+  <div class="fs-topbar">
+    <button class="home-back-btn" onclick="showHome()">← 首頁</button>
+    <span class="fs-topbar-title">📖 文章填空</span>
+  </div>
+  <div class="fs-body">
+    <div class="fs-preview" id="art-preview">
+      <div style="color:#aaa;font-size:14px;padding:40px;text-align:center">
+        請在右側輸入文章後按「產生題目」
+      </div>
+    </div>
+    <div class="fs-ctrl">
+      <div class="cp-sec">
+        <label class="cp-lbl">練習單標題</label>
+        <input type="text" class="cp-in" id="art-title" placeholder="例：第八課 濟州島尋寶">
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">文章內容</label>
+        <textarea class="cp-ta" id="art-text" rows="11"
+          placeholder="輸入整篇文章，用【字|注音】標記填空字。&#10;&#10;範例：&#10;來到美麗的濟州島，景色真【迷|ㄇㄧˊ】人！麥克【興|ㄒㄧㄥ】【奮|ㄈㄣˋ】地大喊：「這一次，我們一定要找到傳說中的海女之珠！」&#10;&#10;產生後可點擊任何字格切換挖空。"></textarea>
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">每欄字數</label>
+        <input type="number" class="cp-in" id="art-rows" value="12" min="6" max="20" style="width:80px">
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">字格大小</label>
+        <input type="range" class="slider" id="art-size-slider" min="28" max="52" value="38">
+        <span class="slider-val" id="art-size-val">38px</span>
+      </div>
+      <div class="cp-sec">
+        <button class="btn btn-blue" style="margin-top:0" onclick="genArt()">🎯 產生題目</button>
+      </div>
+      <div class="cp-sec">
+        <label class="cp-lbl">快速操作</label>
+        <div class="btn-row">
+          <button class="btn btn-sm" onclick="tbBlankMarked('art')">挖空標記字</button>
+          <button class="btn btn-sm" onclick="tbShowAll('art')">全部顯示</button>
+        </div>
+      </div>
+      <div class="cp-sec help-box">
+        <div class="ht">💡 操作說明</div>
+        <ul>
+          <li>🖱️ <strong>點擊國字</strong> → 切換挖空/顯示</li>
+          <li>✏️ <strong>點擊注音欄</strong> → 編輯注音（空白欄也可點擊補上）</li>
+          <li>📌 用 <code style="background:#e8f4ff;padding:0 2px;border-radius:2px">【字|注音】</code> 手動標記</li>
+          <li>🖨️ 按列印後選「另存為PDF」</li>
+        </ul>
+      </div>
+      <button class="btn btn-green" onclick="window.print()">🖨️ 列印 / 存PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════ */
+function showHome() {
+  document.getElementById('home-page').style.display = '';
+  document.querySelectorAll('.fs-page').forEach(p => p.classList.remove('active'));
+}
+function showPage(id) {
+  document.getElementById('home-page').style.display = 'none';
+  document.querySelectorAll('.fs-page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id + '-page').classList.add('active');
+}
+
+/* ═══════════════════════════════════════
+   圈詞填空
+═══════════════════════════════════════ */
+let ciwList = [];
+let ciwSize = 45;
+
+/* Pinyin → Zhuyin */
+const p2z = {'b':'ㄅ','p':'ㄆ','m':'ㄇ','f':'ㄈ','d':'ㄉ','t':'ㄊ','n':'ㄋ','l':'ㄌ','g':'ㄍ','k':'ㄎ','h':'ㄏ','j':'ㄐ','q':'ㄑ','x':'ㄒ','zh':'ㄓ','ch':'ㄔ','sh':'ㄕ','r':'ㄖ','z':'ㄗ','c':'ㄘ','s':'ㄙ','a':'ㄚ','o':'ㄛ','e':'ㄜ','ai':'ㄞ','ei':'ㄟ','ao':'ㄠ','ou':'ㄡ','an':'ㄢ','en':'ㄣ','ang':'ㄤ','eng':'ㄥ','er':'ㄦ','i':'ㄧ','ia':'ㄧㄚ','ie':'ㄧㄝ','iao':'ㄧㄠ','iu':'ㄧㄡ','iou':'ㄧㄡ','ian':'ㄧㄢ','in':'ㄧㄣ','iang':'ㄧㄤ','ing':'ㄧㄥ','u':'ㄨ','ua':'ㄨㄚ','uo':'ㄨㄛ','uai':'ㄨㄞ','ui':'ㄨㄟ','uei':'ㄨㄟ','uan':'ㄨㄢ','un':'ㄨㄣ','uang':'ㄨㄤ','ong':'ㄨㄥ','v':'ㄩ','ve':'ㄩㄝ','van':'ㄩㄢ','vn':'ㄩㄣ','iong':'ㄩㄥ','1':'','2':'ˊ','3':'ˇ','4':'ˋ','5':'˙','0':'˙'};
+const wholeZy = {'zhi':'ㄓ','chi':'ㄔ','shi':'ㄕ','ri':'ㄖ','zi':'ㄗ','ci':'ㄘ','si':'ㄙ','yi':'ㄧ','wu':'ㄨ','yu':'ㄩ','ye':'ㄧㄝ','yue':'ㄩㄝ','yuan':'ㄩㄢ','yin':'ㄧㄣ','yun':'ㄩㄣ','ying':'ㄧㄥ'};
+function py2zy(py) {
+  if (!py) return '';
+  if (/[ㄅ-ㄩˊˇˋ˙]/.test(py)) return py;
+  py = py.toLowerCase().trim();
+  const tone = (py.match(/[12345]/) || [''])[0];
+  const base = py.replace(/[12345]/g,'');
+  if (wholeZy[base]) return wholeZy[base] + (p2z[tone]||'');
+  let init='', fin=base;
+  if (base.startsWith('zh')||base.startsWith('ch')||base.startsWith('sh')) { init=base.slice(0,2); fin=base.slice(2); }
+  else if (/^[bpmfdtnlgkhjqxrzcsyw]/.test(base)) { init=base[0]; fin=base.slice(1); }
+  return (p2z[init]||'')+(p2z[fin]||fin)+(p2z[tone]||'');
+}
+
+function splitZy(zy, n) {
+  if (!zy) return Array(n).fill('');
+  if (zy.includes(' ')) return zy.split(' ').slice(0,n).concat(Array(n).fill('')).slice(0,n);
+  const tones=['ˊ','ˇ','ˋ','˙'], inits=/^[ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ]/;
+  const res=[]; let cur='';
+  for (let i=0;i<zy.length;i++) {
+    cur+=zy[i];
+    const nextInit = i<zy.length-1 && inits.test(zy[i+1]);
+    if (tones.includes(zy[i]) || (nextInit && !tones.includes(zy[i])) || i===zy.length-1) { res.push(cur); cur=''; }
+  }
+  while (res.length<n) res.push('');
+  return res.slice(0,n);
+}
+
+function ciwRender() {
+  const top=document.getElementById('ciwTop'), bot=document.getElementById('ciwBottom');
+  top.innerHTML=''; bot.innerHTML='';
+  if (!ciwList.length) { top.innerHTML='<div style="writing-mode:horizontal-tb;color:#bbb;padding:30px;font-size:13px">請在右側新增詞彙</div>'; return; }
+  const cols=ciwList.map(v=>Math.ceil(v.word.length/4));
+  const half=cols.reduce((a,b)=>a+b,0)/2;
+  let acc=0, split=0;
+  for (let i=0;i<ciwList.length;i++) { acc+=cols[i]; if (acc>=half) { split=i+1; break; } }
+  if (!split) split=ciwList.length;
+  ciwList.forEach((v,idx) => ciwRenderEntry(v,idx+1,idx,idx<split?top:bot));
+}
+
+function ciwRenderEntry(v,num,idx,target) {
+  const MAX=4, zyArr=splitZy(v.zhuyin,v.word.length), cc=Math.ceil(v.word.length/MAX);
+  for (let col=0;col<cc;col++) {
+    const entry=document.createElement('div'); entry.className='vocab-entry';
+    const ne=document.createElement('span'); ne.className='entry-number'+(col>0?' invisible':''); ne.textContent=num+'.'; entry.appendChild(ne);
+    const cont=document.createElement('div'); cont.className='char-container';
+    const s=col*MAX, e=Math.min(s+MAX,v.word.length);
+    for (let i=s;i<e;i++) cont.appendChild(ciwMakeBox(v.word[i],zyArr[i]||'',idx,i));
+    entry.appendChild(cont);
+    const col_=document.createElement('div'); col_.className='quiz-column'; col_.appendChild(entry);
+    target.appendChild(col_);
+  }
+}
+
+function ciwMakeBox(ch,zy,vi,ci) {
+  const box=document.createElement('div'); box.className='char-box';
+  const charEl=document.createElement('div');
+  charEl.className='char-text'+(ciwList[vi].wordBlanks[ci]?' blank':'');
+  charEl.textContent=ch;
+  charEl.addEventListener('contextmenu',e=>{e.preventDefault();ciwToggle(vi,ci,'word');});
+  box.appendChild(charEl);
+  const zyEl=document.createElement('div'); zyEl.className='zhuyin-container';
+  if (zy) {
+    const tones=['ˊ','ˇ','ˋ','˙']; let base='',tone='';
+    for (const c of zy) { if(tones.includes(c)) tone=c; else base+=c; }
+    const baseDiv=document.createElement('div'); baseDiv.className='zhuyin-base';
+    for (const c of base) { const s=document.createElement('div'); s.className='zhuyin-char'+(ciwList[vi].zhuyinBlanks[ci]?' blank':''); s.textContent=c; baseDiv.appendChild(s); }
+    zyEl.appendChild(baseDiv);
+    const toneDiv=document.createElement('div'); toneDiv.className='zhuyin-tone'+(ciwList[vi].zhuyinBlanks[ci]?' blank':''); toneDiv.textContent=tone; zyEl.appendChild(toneDiv);
+    zyEl.addEventListener('dblclick',e=>{
+      e.stopPropagation();
+      const arr=splitZy(ciwList[vi].zhuyin,ciwList[vi].word.length);
+      const nz=prompt('編輯注音：',arr[ci]); if(nz===null) return;
+      arr[ci]=nz; ciwList[vi].zhuyin=arr.join(' '); ciwRender(); ciwSave();
+    });
+    zyEl.addEventListener('contextmenu',e=>{e.preventDefault();ciwToggle(vi,ci,'zhuyin');});
+  }
+  box.appendChild(zyEl); return box;
+}
+
+function ciwToggle(vi,ci,type) {
+  if(type==='zhuyin') ciwList[vi].zhuyinBlanks[ci]=!ciwList[vi].zhuyinBlanks[ci];
+  else ciwList[vi].wordBlanks[ci]=!ciwList[vi].wordBlanks[ci];
+  ciwRender(); ciwSave();
+}
+function ciwBlankAll(mode) {
+  ciwList.forEach(v=>{ for(let i=0;i<v.word.length;i++){v.wordBlanks[i]=mode==='word';v.zhuyinBlanks[i]=mode==='zhuyin';} });
+  ciwRender(); ciwSave();
+}
+function ciwAddWords() {
+  const raw=document.getElementById('ciwVocabInput').value.trim();
+  if(!raw){alert('請輸入詞彙！');return;}
+  const lines=raw.split('\n').filter(l=>l.trim()), err=[];
+  lines.forEach(line=>{
+    const p=line.split(',').map(s=>s.trim());
+    if(p.length>=2){const w=p[0],zy=py2zy(p[1]);ciwList.push({word:w,zhuyin:zy,wordBlanks:Array(w.length).fill(false),zhuyinBlanks:Array(w.length).fill(false)});}
+    else err.push(line);
+  });
+  if(err.length){alert('格式有誤（需逗號分隔）：\n'+err.join('\n'));return;}
+  document.getElementById('ciwVocabInput').value='';
+  ciwUpdateList(); ciwRender(); ciwSave();
+}
+function ciwUpdateList() {
+  const el=document.getElementById('ciwWordList');
+  if(!ciwList.length){el.innerHTML='<div style="text-align:center;color:#aaa;padding:12px;font-size:12px">尚無詞彙</div>';return;}
+  el.innerHTML=ciwList.map((v,i)=>`<div class="word-item"><div><span class="wt">${v.word}</span><span class="wz">${v.zhuyin}</span></div><button class="del-btn" onclick="ciwDelete(${i})">刪除</button></div>`).join('');
+}
+function ciwDelete(i){ciwList.splice(i,1);ciwUpdateList();ciwRender();ciwSave();}
+function ciwClearAll(){if(!confirm('確定清除？'))return;ciwList=[];ciwUpdateList();ciwRender();ciwSave();}
+function ciwSave(){localStorage.setItem('ciw_v3',JSON.stringify({list:ciwList,size:ciwSize,title:document.getElementById('ciwTitleInput').value}));}
+function ciwLoad(){
+  try{const d=JSON.parse(localStorage.getItem('ciw_v3')||'null');if(!d)return;
+  ciwList=d.list||[];ciwSize=d.size||45;
+  document.getElementById('ciwTitleInput').value=d.title||'圈詞練習單';
+  document.getElementById('ciwSheetTitle').textContent=d.title||'圈詞練習單';
+  document.getElementById('ciwCellSlider').value=ciwSize;
+  document.getElementById('ciwCellVal').textContent=ciwSize+'px';
+  document.documentElement.style.setProperty('--cell-size',ciwSize+'px');
+  ciwUpdateList();ciwRender();}catch(e){}
+}
+document.getElementById('ciwTitleInput').addEventListener('input',function(){document.getElementById('ciwSheetTitle').textContent=this.value;ciwSave();});
+document.getElementById('ciwSheetTitle').addEventListener('input',function(){document.getElementById('ciwTitleInput').value=this.textContent;ciwSave();});
+document.getElementById('ciwCellSlider').addEventListener('input',function(){
+  ciwSize=parseInt(this.value);document.getElementById('ciwCellVal').textContent=ciwSize+'px';
+  document.documentElement.style.setProperty('--cell-size',ciwSize+'px');ciwRender();ciwSave();
+});
+
+/* ═══════════════════════════════════════
+   TEXT EXERCISE SHARED (句子 & 文章)
+═══════════════════════════════════════ */
+// Character → Zhuyin lookup (Taiwan standard Mandarin)
+const CZY={'一':'ㄧ','二':'ㄦˋ','三':'ㄙㄢ','四':'ㄙˋ','五':'ㄨˇ','六':'ㄌㄧㄡˋ','七':'ㄑㄧ','八':'ㄅㄚ','九':'ㄐㄧㄡˇ','十':'ㄕˊ','百':'ㄅㄞˇ','千':'ㄑㄧㄢ','萬':'ㄨㄢˋ','億':'ㄧˋ','零':'ㄌㄧㄥˊ',
+'的':'ㄉㄜ˙','了':'ㄌㄜ˙','是':'ㄕˋ','在':'ㄗㄞˋ','我':'ㄨㄛˇ','有':'ㄧㄡˇ','他':'ㄊㄚ','這':'ㄓㄜˋ','中':'ㄓㄨㄥ','大':'ㄉㄚˋ','人':'ㄖㄣˊ','也':'ㄧㄝˇ','上':'ㄕㄤˋ','那':'ㄋㄚˋ','說':'ㄕㄨㄛ','不':'ㄅㄨˋ','都':'ㄉㄡ','和':'ㄏㄜˊ','以':'ㄧˇ','來':'ㄌㄞˊ','到':'ㄉㄠˋ','就':'ㄐㄧㄡˋ','可':'ㄎㄜˇ','個':'ㄍㄜˋ','很':'ㄏㄣˇ','時':'ㄕˊ','看':'ㄎㄢˋ','會':'ㄏㄨㄟˋ','她':'ㄊㄚ','它':'ㄊㄚ','們':'ㄇㄣ˙','著':'ㄓㄜ˙','得':'ㄉㄜ˙','為':'ㄨㄟˊ','要':'ㄧㄠˋ','把':'ㄅㄚˇ','被':'ㄅㄟˋ','等':'ㄉㄥˇ','或':'ㄏㄨㄛˊ','而':'ㄦˊ','只':'ㄓˇ','又':'ㄧㄡˋ','但':'ㄉㄢˋ','還':'ㄏㄞˊ','能':'ㄋㄥˊ','因':'ㄧㄣ','所':'ㄙㄨㄛˇ','此':'ㄘˇ','如':'ㄖㄨˊ','其':'ㄑㄧˊ','於':'ㄩˊ','給':'ㄍㄟˇ','對':'ㄉㄨㄟˋ','從':'ㄘㄨㄥˊ','自':'ㄗˋ','起':'ㄑㄧˇ','讓':'ㄖㄤˋ','向':'ㄒㄧㄤˋ','比':'ㄅㄧˇ','過':'ㄍㄨㄛˋ','用':'ㄩㄥˋ','啊':'ㄚ˙','吧':'ㄅㄚ˙','呢':'ㄋㄜ˙','嗎':'ㄇㄚ˙','喔':'ㄛ˙','哦':'ㄛ˙','啦':'ㄌㄚ˙','嘛':'ㄇㄚ˙','呀':'ㄧㄚ˙','囉':'ㄌㄨㄛ˙',
+'天':'ㄊㄧㄢ','地':'ㄉㄧˋ','山':'ㄕㄢ','水':'ㄕㄨㄟˇ','火':'ㄏㄨㄛˇ','木':'ㄇㄨˋ','金':'ㄐㄧㄣ','土':'ㄊㄨˇ','日':'ㄖˋ','月':'ㄩㄝˋ','年':'ㄋㄧㄢˊ','口':'ㄎㄡˇ','手':'ㄕㄡˇ','心':'ㄒㄧㄣ','眼':'ㄧㄢˇ','耳':'ㄦˇ','鼻':'ㄅㄧˊ','頭':'ㄊㄡˊ','腳':'ㄐㄧㄠˇ','臉':'ㄌㄧㄢˇ','嘴':'ㄗㄨㄟˇ','身':'ㄕㄣ','腿':'ㄊㄨㄟˇ','背':'ㄅㄟˋ','肚':'ㄉㄨˋ','胸':'ㄒㄩㄥ','肩':'ㄐㄧㄢ','脖':'ㄅㄛˊ','指':'ㄓˇ','掌':'ㄓㄤˇ','腦':'ㄋㄠˇ','肺':'ㄈㄟˋ','骨':'ㄍㄨˇ','齒':'ㄔˇ','牙':'ㄧㄚˊ','舌':'ㄕㄜˊ','腰':'ㄧㄠ','膝':'ㄒㄧ','拇':'ㄇㄨˇ',
+'春':'ㄔㄨㄣ','夏':'ㄒㄧㄚˋ','秋':'ㄑㄧㄡ','冬':'ㄉㄨㄥ','東':'ㄉㄨㄥ','西':'ㄒㄧ','南':'ㄋㄢˊ','北':'ㄅㄟˇ','早':'ㄗㄠˇ','晚':'ㄨㄢˇ','午':'ㄨˇ','朝':'ㄓㄠ','夜':'ㄧㄝˋ','晨':'ㄔㄣˊ','今':'ㄐㄧㄣ','昨':'ㄗㄨㄛˊ','明':'ㄇㄧㄥˊ','前':'ㄑㄧㄢˊ','後':'ㄏㄡˋ','左':'ㄗㄨㄛˇ','右':'ㄧㄡˋ','裡':'ㄌㄧˇ','外':'ㄨㄞˋ','內':'ㄋㄟˋ','旁':'ㄆㄤˊ','邊':'ㄅㄧㄢ','間':'ㄐㄧㄢ','角':'ㄐㄧㄠˇ','落':'ㄌㄨㄛˋ','面':'ㄇㄧㄢˋ','方':'ㄈㄤ','里':'ㄌㄧˇ',
+'雲':'ㄩㄣˊ','雨':'ㄩˇ','風':'ㄈㄥ','雪':'ㄒㄩㄝˇ','花':'ㄏㄨㄚ','草':'ㄘㄠˇ','樹':'ㄕㄨˋ','林':'ㄌㄧㄣˊ','森':'ㄙㄣ','竹':'ㄓㄨˊ','石':'ㄕˊ','沙':'ㄕㄚ','海':'ㄏㄞˇ','湖':'ㄏㄨˊ','河':'ㄏㄜˊ','溪':'ㄒㄧ','川':'ㄔㄨㄢ','星':'ㄒㄧㄥ','太':'ㄊㄞˋ','陽':'ㄧㄤˊ','晴':'ㄑㄧㄥˊ','陰':'ㄧㄣ','雷':'ㄌㄟˊ','電':'ㄉㄧㄢˋ','冰':'ㄅㄧㄥ','霧':'ㄨˋ','霜':'ㄕㄨㄤ','露':'ㄌㄨˋ','彩':'ㄘㄞˇ','虹':'ㄏㄨㄥˊ','島':'ㄉㄠˇ','岸':'ㄢˋ','洋':'ㄧㄤˊ','灣':'ㄨㄢ','潮':'ㄔㄠˊ','浪':'ㄌㄤˋ','泡':'ㄆㄠˋ','滴':'ㄉㄧ','池':'ㄔˊ','泥':'ㄋㄧˊ','塵':'ㄔㄣˊ',
+'狗':'ㄍㄡˇ','貓':'ㄇㄧㄠ','鳥':'ㄋㄧㄠˇ','魚':'ㄩˊ','馬':'ㄇㄚˇ','牛':'ㄋㄧㄡˊ','羊':'ㄧㄤˊ','豬':'ㄓㄨ','雞':'ㄐㄧ','鴨':'ㄧㄚ','兔':'ㄊㄨˋ','蛇':'ㄕㄜˊ','龍':'ㄌㄨㄥˊ','虎':'ㄏㄨˇ','獅':'ㄕ','象':'ㄒㄧㄤˋ','熊':'ㄒㄩㄥˊ','猴':'ㄏㄡˊ','蝴':'ㄏㄨˊ','蝶':'ㄉㄧㄝˊ','蜂':'ㄈㄥ','螞':'ㄇㄚˇ','蟻':'ㄧˇ','蛙':'ㄨㄚ','螢':'ㄧㄥˊ','蟲':'ㄔㄨㄥˊ','蜘':'ㄓ','蛛':'ㄓㄨ','鯨':'ㄐㄧㄥ','蝸':'ㄨㄛ','貝':'ㄅㄟˋ','鹿':'ㄌㄨˋ','鶴':'ㄏㄜˋ','鵝':'ㄜˊ','燕':'ㄧㄢˋ','麻':'ㄇㄚˊ','雀':'ㄑㄩㄝˋ','鸚':'ㄧㄥ','鵡':'ㄨˇ','鱷':'ㄜˋ','狐':'ㄏㄨˊ','狸':'ㄌㄧˊ','狼':'ㄌㄤˊ','熊':'ㄒㄩㄥˊ','貓':'ㄇㄧㄠ','獵':'ㄌㄧㄝˋ','蝸':'ㄨㄛ','牛':'ㄋㄧㄡˊ','海':'ㄏㄞˇ','豚':'ㄊㄨㄣˊ','松':'ㄙㄨㄥ','鼠':'ㄕㄨˇ','刺':'ㄘˋ','蝟':'ㄨㄟˋ',
+'家':'ㄐㄧㄚ','學':'ㄒㄩㄝˊ','校':'ㄒㄧㄠˋ','教':'ㄐㄧㄠ','師':'ㄕ','老':'ㄌㄠˇ','生':'ㄕㄥ','同':'ㄊㄨㄥˊ','朋':'ㄆㄥˊ','友':'ㄧㄡˇ','課':'ㄎㄜˋ','本':'ㄅㄣˇ','書':'ㄕㄨ','作':'ㄗㄨㄛˋ','業':'ㄧㄝˋ','考':'ㄎㄠˇ','試':'ㄕˋ','成':'ㄔㄥˊ','績':'ㄐㄧˋ','教':'ㄐㄧㄠ','室':'ㄕˋ','圖':'ㄊㄨˊ','館':'ㄍㄨㄢˇ','筆':'ㄅㄧˇ','紙':'ㄓˇ','尺':'ㄔˇ','橡':'ㄒㄧㄤˋ','皮':'ㄆㄧˊ','剪':'ㄐㄧㄢˇ','刀':'ㄉㄠ','膠':'ㄐㄧㄠ','帶':'ㄉㄞˋ','字':'ㄗˋ','典':'ㄉㄧㄢˇ','鉛':'ㄑㄧㄢ','操':'ㄘㄠ','場':'ㄔㄤˊ','練':'ㄌㄧㄢˋ','習':'ㄒㄧˊ',
+'父':'ㄈㄨˋ','母':'ㄇㄨˇ','爸':'ㄅㄚˋ','媽':'ㄇㄚ','哥':'ㄍㄜ','姐':'ㄐㄧㄝˇ','弟':'ㄉㄧˋ','妹':'ㄇㄟˋ','兄':'ㄒㄩㄥ','姊':'ㄐㄧㄝˇ','祖':'ㄗㄨˇ','爺':'ㄧㄝˊ','奶':'ㄋㄞˇ','公':'ㄍㄨㄥ','婆':'ㄆㄛˊ','叔':'ㄕㄨˊ','舅':'ㄐㄧㄡˋ','伯':'ㄅㄛˊ','姑':'ㄍㄨ','阿':'ㄚ','姨':'ㄧˊ','夫':'ㄈㄨ','妻':'ㄑㄧ','兒':'ㄦˊ','女':'ㄋㄩˇ','孫':'ㄙㄨㄣ','子':'ㄗˇ','孩':'ㄏㄞˊ','寶':'ㄅㄠˇ','嬰':'ㄧㄥ','兒':'ㄦˊ',
+'去':'ㄑㄩˋ','走':'ㄗㄡˇ','跑':'ㄆㄠˇ','跳':'ㄊㄧㄠˋ','飛':'ㄈㄟ','游':'ㄧㄡˊ','爬':'ㄆㄚˊ','坐':'ㄗㄨㄛˋ','站':'ㄓㄢˋ','躺':'ㄊㄤˇ','睡':'ㄕㄨㄟˋ','醒':'ㄒㄧㄥˇ','吃':'ㄔ','喝':'ㄏㄜ','聽':'ㄊㄧㄥ','讀':'ㄉㄨˊ','寫':'ㄒㄧㄝˇ','畫':'ㄏㄨㄚˋ','唱':'ㄔㄤˋ','玩':'ㄨㄢˊ','思':'ㄙ','念':'ㄋㄧㄢˋ','記':'ㄐㄧˋ','忘':'ㄨㄤˋ','喜':'ㄒㄧˇ','愛':'ㄞˋ','恨':'ㄏㄣˋ','怕':'ㄆㄚˋ','幫':'ㄅㄤ','助':'ㄓㄨˋ','拿':'ㄋㄚˊ','放':'ㄈㄤˋ','開':'ㄎㄞ','關':'ㄍㄨㄢ','打':'ㄉㄚˇ','拉':'ㄌㄚ','推':'ㄊㄨㄟ','買':'ㄇㄞˇ','賣':'ㄇㄞˋ','洗':'ㄒㄧˇ','掃':'ㄙㄠˇ','煮':'ㄓㄨˇ','炒':'ㄔㄠˇ','倒':'ㄉㄠˇ','拾':'ㄕˊ','撿':'ㄐㄧㄢˇ','掛':'ㄍㄨㄚˋ','接':'ㄐㄧㄝ','送':'ㄙㄨㄥˋ','找':'ㄓㄠˇ','藏':'ㄘㄤˊ','問':'ㄨㄣˋ','答':'ㄉㄚˊ','告':'ㄍㄠˋ','訴':'ㄙㄨˋ','叫':'ㄐㄧㄠˋ','喊':'ㄏㄢˇ','哭':'ㄎㄨ','笑':'ㄒㄧㄠˋ','摸':'ㄇㄛˊ','抱':'ㄅㄠˋ','拍':'ㄆㄞ','踢':'ㄊㄧ','撞':'ㄓㄨㄤˋ','破':'ㄆㄛˋ','修':'ㄒㄧㄡ','建':'ㄐㄧㄢˋ','造':'ㄗㄠˋ','長':'ㄔㄤˊ','種':'ㄓㄨㄥˋ','表':'ㄅㄧㄠˇ','演':'ㄧㄢˇ','表':'ㄅㄧㄠˇ','示':'ㄕˋ','出':'ㄔㄨ','現':'ㄒㄧㄢˋ','發':'ㄈㄚ','生':'ㄕㄥ','遇':'ㄩˋ','見':'ㄐㄧㄢˋ','覺':'ㄐㄩㄝˊ','感':'ㄍㄢˇ','受':'ㄕㄡˋ','知':'ㄓ','道':'ㄉㄠˋ','懂':'ㄉㄨㄥˇ','了':'ㄌㄜ˙','解':'ㄐㄧㄝˇ','明':'ㄇㄧㄥˊ','白':'ㄅㄞˊ','清':'ㄑㄧㄥ','楚':'ㄔㄨˇ','記':'ㄐㄧˋ','得':'ㄉㄜ˙','想':'ㄒㄧㄤˇ','起':'ㄑㄧˇ','忘':'ㄨㄤˋ','記':'ㄐㄧˋ','等':'ㄉㄥˇ','待':'ㄉㄞˋ','希':'ㄒㄧ','望':'ㄨㄤˋ','計':'ㄐㄧˋ','畫':'ㄏㄨㄚˋ','決':'ㄐㄩㄝˊ','定':'ㄉㄧㄥˋ','選':'ㄒㄩㄢˇ','擇':'ㄗㄜˊ','努':'ㄋㄨˇ','力':'ㄌㄧˋ','加':'ㄐㄧㄚ','油':'ㄧㄡˊ','繼':'ㄐㄧˋ','續':'ㄒㄩˋ','完':'ㄨㄢˊ','成':'ㄔㄥˊ','達':'ㄉㄚˊ','到':'ㄉㄠˋ',
+'高':'ㄍㄠ','低':'ㄉㄧ','短':'ㄉㄨㄢˇ','胖':'ㄆㄤˋ','瘦':'ㄕㄡˋ','多':'ㄉㄨㄛ','少':'ㄕㄠˇ','快':'ㄎㄨㄞˋ','慢':'ㄇㄢˋ','新':'ㄒㄧㄣ','舊':'ㄐㄧㄡˋ','好':'ㄏㄠˇ','壞':'ㄏㄨㄞˋ','美':'ㄇㄟˇ','醜':'ㄔㄡˇ','熱':'ㄖㄜˋ','冷':'ㄌㄥˇ','暖':'ㄋㄨㄢˇ','涼':'ㄌㄧㄤˊ','重':'ㄓㄨㄥˋ','輕':'ㄑㄧㄥ','甜':'ㄊㄧㄢˊ','酸':'ㄙㄨㄢ','苦':'ㄎㄨˇ','辣':'ㄌㄚˋ','鹹':'ㄒㄧㄢˊ','白':'ㄅㄞˊ','黑':'ㄏㄟ','紅':'ㄏㄨㄥˊ','黃':'ㄏㄨㄤˊ','藍':'ㄌㄢˊ','綠':'ㄌㄩˋ','橙':'ㄔㄥˊ','紫':'ㄗˇ','粉':'ㄈㄣˇ','灰':'ㄏㄨㄟ','淺':'ㄑㄧㄢˇ','深':'ㄕㄣ','亮':'ㄌㄧㄤˋ','暗':'ㄢˋ','香':'ㄒㄧㄤ','臭':'ㄔㄡˋ','軟':'ㄖㄨㄢˇ','硬':'ㄧㄥˋ','圓':'ㄩㄢˊ','尖':'ㄐㄧㄢ','滑':'ㄏㄨㄚˊ','粗':'ㄘㄨ','細':'ㄒㄧˋ','直':'ㄓˊ','彎':'ㄨㄢ','平':'ㄆㄧㄥˊ','真':'ㄓㄣ','假':'ㄐㄧㄚˇ','錯':'ㄘㄨㄛˋ','安':'ㄢ','危':'ㄨㄟˊ','乾':'ㄍㄢ','濕':'ㄕ','空':'ㄎㄨㄥ','滿':'ㄇㄢˇ','忙':'ㄇㄤˊ','閒':'ㄒㄧㄢˊ','近':'ㄐㄧㄣˋ','遠':'ㄩㄢˇ','貴':'ㄍㄨㄟˋ','便':'ㄆㄧㄢˊ','宜':'ㄧˊ','簡':'ㄐㄧㄢˇ','單':'ㄉㄢ','複':'ㄈㄨˋ','雜':'ㄗㄚˊ','特':'ㄊㄜˋ','別':'ㄅㄧㄝˊ','普':'ㄆㄨˇ','通':'ㄊㄨㄥ','正':'ㄓㄥˋ','確':'ㄑㄩㄝˋ','完':'ㄨㄢˊ','整':'ㄓㄥˇ','乾':'ㄍㄢ','淨':'ㄐㄧㄥˋ','骯':'ㄤ','髒':'ㄗㄤ',
+'飯':'ㄈㄢˋ','麵':'ㄇㄧㄢˋ','餅':'ㄅㄧㄥˇ','包':'ㄅㄠ','米':'ㄇㄧˇ','肉':'ㄖㄡˋ','菜':'ㄘㄞˋ','湯':'ㄊㄤ','果':'ㄍㄨㄛˇ','蘋':'ㄆㄧㄥˊ','香':'ㄒㄧㄤ','蕉':'ㄐㄧㄠ','葡':'ㄆㄨˊ','萄':'ㄊㄠˊ','瓜':'ㄍㄨㄚ','莓':'ㄇㄟˊ','橘':'ㄐㄩˊ','桃':'ㄊㄠˊ','李':'ㄌㄧˇ','梨':'ㄌㄧˊ','芒':'ㄇㄤˊ','棗':'ㄗㄠˇ','糖':'ㄊㄤˊ','鹽':'ㄧㄢˊ','醬':'ㄐㄧㄤˋ','油':'ㄧㄡˊ','醋':'ㄘㄨˋ','蒜':'ㄙㄨㄢˋ','薑':'ㄐㄧㄤ','蔥':'ㄘㄨㄥ','豆':'ㄉㄡˋ','腐':'ㄈㄨˇ','蛋':'ㄉㄢˋ','奶':'ㄋㄞˇ','酒':'ㄐㄧㄡˇ','茶':'ㄔㄚˊ','咖':'ㄎㄚ','啡':'ㄈㄟ','蒸':'ㄓㄥ','烤':'ㄎㄠˇ','煎':'ㄐㄧㄢ','炸':'ㄓㄚˋ','燉':'ㄉㄨㄣˋ','拌':'ㄅㄢˋ',
+'路':'ㄌㄨˋ','橋':'ㄑㄧㄠˊ','園':'ㄩㄢˊ','廟':'ㄇㄧㄠˋ','廣':'ㄍㄨㄤˇ','港':'ㄍㄤˇ','站':'ㄓㄢˋ','機':'ㄐㄧ','醫':'ㄧ','院':'ㄩㄢˋ','警':'ㄐㄧㄥˇ','局':'ㄐㄩˊ','博':'ㄅㄛˊ','物':'ㄨˋ','術':'ㄕㄨˋ','動':'ㄉㄨㄥˋ','遊':'ㄧㄡˊ','樂':'ㄌㄜˋ','市':'ㄕˋ','城':'ㄔㄥˊ','村':'ㄘㄨㄣ','鄉':'ㄒㄧㄤ','鎮':'ㄓㄣˋ','街':'ㄐㄧㄝ','店':'ㄉㄧㄢˋ','廳':'ㄊㄧㄥ','房':'ㄈㄤˊ','間':'ㄐㄧㄢ','廚':'ㄔㄨˊ','浴':'ㄩˋ','室':'ㄕˋ','窗':'ㄔㄨㄤ','門':'ㄇㄣˊ','牆':'ㄑㄧㄤˊ','樓':'ㄌㄡˊ','梯':'ㄊㄧ','電':'ㄉㄧㄢˋ','梯':'ㄊㄧ','走':'ㄗㄡˇ','廊':'ㄌㄤˊ',
+'事':'ㄕˋ','情':'ㄑㄧㄥˊ','題':'ㄊㄧˊ','辦':'ㄅㄢˋ','法':'ㄈㄚˇ','機':'ㄐㄧ','力':'ㄌㄧˋ','氣':'ㄑㄧˋ','聲':'ㄕㄥ','音':'ㄧㄣ','顏':'ㄧㄢˊ','色':'ㄙㄜˋ','形':'ㄒㄧㄥˊ','狀':'ㄓㄨㄤˋ','感':'ㄍㄢˇ','意':'ㄧˋ','原':'ㄩㄢˊ','結':'ㄐㄧㄝˊ','目':'ㄇㄨˋ','希':'ㄒㄧ','夢':'ㄇㄥˋ','計':'ㄐㄧˋ','故':'ㄍㄨˋ','道':'ㄉㄠˋ','理':'ㄌㄧˇ','識':'ㄕˊ','經':'ㄐㄧㄥ','驗':'ㄧㄢˋ','憶':'ㄧˋ','慣':'ㄍㄨㄢˋ','規':'ㄍㄨㄟ','矩':'ㄐㄩˇ','秩':'ㄓˋ','序':'ㄒㄩˋ','言':'ㄧㄢˊ','語':'ㄩˇ','國':'ㄍㄨㄛˊ','文':'ㄨㄣˊ','話':'ㄏㄨㄚˋ','聲':'ㄕㄥ','音':'ㄧㄣ','調':'ㄉㄧㄠˋ','句':'ㄐㄩˋ','段':'ㄉㄨㄢˋ','篇':'ㄆㄧㄢ','章':'ㄓㄤ','節':'ㄐㄧㄝˊ','題':'ㄊㄧˊ','目':'ㄇㄨˋ','答':'ㄉㄚˊ','案':'ㄢˋ',
+'什':'ㄕㄣˊ','麼':'ㄇㄜ˙','怎':'ㄗㄣˇ','哪':'ㄋㄚˇ','誰':'ㄕㄟˊ','幾':'ㄐㄧˇ','每':'ㄇㄟˇ','各':'ㄍㄜˋ','另':'ㄌㄧㄥˋ','其':'ㄑㄧˊ','某':'ㄇㄡˇ','任':'ㄖㄣˋ','何':'ㄏㄜˊ','當':'ㄉㄤ','然':'ㄖㄢˊ','雖':'ㄙㄨㄟ','然':'ㄖㄢˊ','所':'ㄙㄨㄛˇ','以':'ㄧˇ','因':'ㄧㄣ','此':'ㄘˇ','於':'ㄩˊ','是':'ㄕˋ','不':'ㄅㄨˋ','過':'ㄍㄨㄛˋ','但':'ㄉㄢˋ','是':'ㄕˋ','然':'ㄖㄢˊ','而':'ㄦˊ','可':'ㄎㄜˇ','是':'ㄕˋ','即':'ㄐㄧˊ','使':'ㄕˇ','雖':'ㄙㄨㄟ','即':'ㄐㄧˊ','便':'ㄅㄧㄢˋ','假':'ㄐㄧㄚˇ','如':'ㄖㄨˊ','若':'ㄖㄨㄛˋ',
+'看':'ㄎㄢˋ','時':'ㄕˊ','一':'ㄧ','起':'ㄑㄧˇ','一':'ㄧ','邊':'ㄅㄧㄢ','正':'ㄓㄥˋ','在':'ㄗㄞˋ','已':'ㄧˇ','經':'ㄐㄧㄥ','曾':'ㄘㄥˊ','將':'ㄐㄧㄤ','要':'ㄧㄠˋ','快':'ㄎㄨㄞˋ','要':'ㄧㄠˋ','馬':'ㄇㄚˇ','上':'ㄕㄤˋ','立':'ㄌㄧˋ','刻':'ㄎㄜˋ','突':'ㄊㄨ','然':'ㄖㄢˊ','忽':'ㄏㄨ','然':'ㄖㄢˊ',
+'一':'ㄧ','些':'ㄒㄧㄝ','很':'ㄏㄣˇ','多':'ㄉㄨㄛ','大':'ㄉㄚˋ','家':'ㄐㄧㄚ','小':'ㄒㄧㄠˇ','心':'ㄒㄧㄣ','開':'ㄎㄞ','心':'ㄒㄧㄣ','高':'ㄍㄠ','興':'ㄒㄧㄥˋ','傷':'ㄕㄤ','心':'ㄒㄧㄣ','難':'ㄋㄢˊ','過':'ㄍㄨㄛˋ','生':'ㄕㄥ','氣':'ㄑㄧˋ','快':'ㄎㄨㄞˋ','樂':'ㄌㄜˋ','幸':'ㄒㄧㄥˋ','福':'ㄈㄨˊ',
+'一':'ㄧ','定':'ㄉㄧㄥˋ','可':'ㄎㄜˇ','能':'ㄋㄥˊ','必':'ㄅㄧˋ','須':'ㄒㄩ','應':'ㄧㄥ','該':'ㄍㄞ','需':'ㄒㄩ','要':'ㄧㄠˋ','才':'ㄘㄞˊ','行':'ㄒㄧㄥˊ','不':'ㄅㄨˋ','行':'ㄒㄧㄥˊ','可':'ㄎㄜˇ','以':'ㄧˇ','不':'ㄅㄨˋ','可':'ㄎㄜˇ','以':'ㄧˇ',
+'亮':'ㄌㄧㄤˋ','漂':'ㄆㄧㄠ','亮':'ㄌㄧㄤˋ','可':'ㄎㄜˇ','愛':'ㄞˋ','帥':'ㄕㄨㄞˋ','酷':'ㄎㄨˋ','英':'ㄧㄥ','俊':'ㄐㄩㄣˋ','厲':'ㄌㄧˋ','害':'ㄏㄞˋ','強':'ㄑㄧㄤˊ','壯':'ㄓㄨㄤˋ','聰':'ㄘㄨㄥ','明':'ㄇㄧㄥˊ','智':'ㄓˋ','慧':'ㄏㄨㄟˋ','勇':'ㄩㄥˇ','敢':'ㄍㄢˇ','勤':'ㄑㄧㄣˊ','勞':'ㄌㄠˊ','善':'ㄕㄢˋ','良':'ㄌㄧㄤˊ','誠':'ㄔㄥˊ','實':'ㄕˊ','忠':'ㄓㄨㄥ','心':'ㄒㄧㄣ','孝':'ㄒㄧㄠˋ','順':'ㄕㄨㄣˋ','乖':'ㄍㄨㄞ','巧':'ㄑㄧㄠˇ','淘':'ㄊㄠˊ','氣':'ㄑㄧˋ','頑':'ㄨㄢˊ','皮':'ㄆㄧˊ',
+'書':'ㄕㄨ','包':'ㄅㄠ','衣':'ㄧ','服':'ㄈㄨˊ','褲':'ㄎㄨˋ','裙':'ㄑㄩㄣˊ','鞋':'ㄒㄧㄝˊ','帽':'ㄇㄠˋ','襪':'ㄨㄚˋ','手':'ㄕㄡˇ','套':'ㄊㄠˋ','圍':'ㄨㄟˊ','巾':'ㄐㄧㄣ','眼':'ㄧㄢˇ','鏡':'ㄐㄧㄥˋ','傘':'ㄙㄢˇ','書':'ㄕㄨ','桌':'ㄓㄨㄛ','椅':'ㄧˇ','床':'ㄔㄨㄤˊ','枕':'ㄓㄣˇ','頭':'ㄊㄡˊ','棉':'ㄇㄧㄢˊ','被':'ㄅㄟˋ','燈':'ㄉㄥ','窗':'ㄔㄨㄤ','簾':'ㄌㄧㄢˊ','鏡':'ㄐㄧㄥˋ','子':'ㄗˇ','碗':'ㄨㄢˇ','筷':'ㄎㄨㄞˋ','盤':'ㄆㄢˊ','杯':'ㄅㄟ','鍋':'ㄍㄨㄛ','壺':'ㄏㄨˊ','瓶':'ㄆㄧㄥˊ','桶':'ㄊㄨㄥˇ','袋':'ㄉㄞˋ','盒':'ㄏㄜˊ','箱':'ㄒㄧㄤ','籃':'ㄌㄢˊ','籃':'ㄌㄢˊ','球':'ㄑㄧㄡˊ','玩':'ㄨㄢˊ','具':'ㄐㄩˋ','玩':'ㄨㄢˊ','偶':'ㄡˇ','積':'ㄐㄧ','木':'ㄇㄨˋ','拼':'ㄆㄧㄣ','圖':'ㄊㄨˊ',
+'跑':'ㄆㄠˇ','步':'ㄅㄨˋ','游':'ㄧㄡˊ','泳':'ㄩㄥˇ','爬':'ㄆㄚˊ','山':'ㄕㄢ','騎':'ㄑㄧˊ','車':'ㄔㄜ','打':'ㄉㄚˇ','球':'ㄑㄧㄡˊ','踢':'ㄊㄧ','足':'ㄗㄨˊ','球':'ㄑㄧㄡˊ','跳':'ㄊㄧㄠˋ','繩':'ㄕㄥˊ','下':'ㄒㄧㄚˋ','棋':'ㄑㄧˊ','跳':'ㄊㄧㄠˋ','舞':'ㄨˇ','音':'ㄧㄣ','樂':'ㄌㄜˋ','唱':'ㄔㄤˋ','歌':'ㄍㄜ','彈':'ㄊㄢˊ','琴':'ㄑㄧㄣˊ','畫':'ㄏㄨㄚˋ','圖':'ㄊㄨˊ',
+'寶':'ㄅㄠˇ','珠':'ㄓㄨ','珍':'ㄓㄣ','寶':'ㄅㄠˇ','金':'ㄐㄧㄣ','銀':'ㄧㄣˊ','銅':'ㄊㄨㄥˊ','鐵':'ㄊㄧㄝˇ','木':'ㄇㄨˋ','頭':'ㄊㄡˊ','布':'ㄅㄨˋ','料':'ㄌㄧㄠˋ','棉':'ㄇㄧㄢˊ','花':'ㄏㄨㄚ','玻':'ㄅㄛ','璃':'ㄌㄧˊ','陶':'ㄊㄠˊ','瓷':'ㄘˊ','磚':'ㄓㄨㄢ','瓦':'ㄨㄚˇ','水':'ㄕㄨㄟˇ','泥':'ㄋㄧˊ',
+'美':'ㄇㄟˇ','麗':'ㄌㄧˋ','迷':'ㄇㄧˊ','人':'ㄖㄣˊ','漂':'ㄆㄧㄠ','亮':'ㄌㄧㄤˋ','壯':'ㄓㄨㄤˋ','觀':'ㄍㄨㄢ','宏':'ㄏㄨㄥˊ','偉':'ㄨㄟˇ','雄':'ㄒㄩㄥˊ','偉':'ㄨㄟˇ','崇':'ㄔㄨㄥˊ','高':'ㄍㄠ','廣':'ㄍㄨㄤˇ','闊':'ㄎㄨㄛˋ','精':'ㄐㄧㄥ','彩':'ㄘㄞˇ','奇':'ㄑㄧˊ','妙':'ㄇㄧㄠˋ','神':'ㄕㄣˊ','奇':'ㄑㄧˊ',
+'心':'ㄒㄧㄣ','情':'ㄑㄧㄥˊ','快':'ㄎㄨㄞˋ','樂':'ㄌㄜˋ','高':'ㄍㄠ','興':'ㄒㄧㄥˋ','滿':'ㄇㄢˇ','足':'ㄗㄨˊ','幸':'ㄒㄧㄥˋ','福':'ㄈㄨˊ','愉':'ㄩˊ','快':'ㄎㄨㄞˋ','喜':'ㄒㄧˇ','悅':'ㄩㄝˋ','感':'ㄍㄢˇ','激':'ㄐㄧ','興':'ㄒㄧㄥ','奮':'ㄈㄣˋ','緊':'ㄐㄧㄣˇ','張':'ㄓㄤ','害':'ㄏㄞˋ','怕':'ㄆㄚˋ','擔':'ㄉㄢ','心':'ㄒㄧㄣ','傷':'ㄕㄤ','心':'ㄒㄧㄣ','難':'ㄋㄢˊ','過':'ㄍㄨㄛˋ','遺':'ㄧˊ','憾':'ㄏㄢˋ','後':'ㄏㄡˋ','悔':'ㄏㄨㄟˇ','生':'ㄕㄥ','氣':'ㄑㄧˋ','憤':'ㄈㄣˋ','怒':'ㄋㄨˋ','煩':'ㄈㄢˊ','惱':'ㄋㄠˇ','孤':'ㄍㄨ','單':'ㄉㄢ','寂':'ㄐㄧˊ','寞':'ㄇㄛˋ','思':'ㄙ','念':'ㄋㄧㄢˋ','懷':'ㄏㄨㄞˊ',
+'再':'ㄗㄞˋ','次':'ㄘˋ','重':'ㄔㄨㄥˊ','新':'ㄒㄧㄣ','又':'ㄧㄡˋ','繼':'ㄐㄧˋ','續':'ㄒㄩˋ','不':'ㄅㄨˋ','斷':'ㄉㄨㄢˋ','持':'ㄔˊ','續':'ㄒㄩˋ','一':'ㄧ','直':'ㄓˊ','永':'ㄩㄥˇ','遠':'ㄩㄢˇ','始':'ㄕˇ','終':'ㄓㄨㄥ','最':'ㄗㄨㄟˋ','後':'ㄏㄡˋ','終':'ㄓㄨㄥ','於':'ㄩˊ','最':'ㄗㄨㄟˋ','終':'ㄓㄨㄥ',
+'一':'ㄧ','起':'ㄑㄧˇ','共':'ㄍㄨㄥˋ','同':'ㄊㄨㄥˊ','一':'ㄧ','起':'ㄑㄧˇ','彼':'ㄅㄧˇ','此':'ㄘˇ','互':'ㄏㄨˋ','相':'ㄒㄧㄤ','合':'ㄏㄜˊ','作':'ㄗㄨㄛˋ','幫':'ㄅㄤ','助':'ㄓㄨˋ','分':'ㄈㄣ','享':'ㄒㄧㄤˇ','分':'ㄈㄣ','工':'ㄍㄨㄥ','合':'ㄏㄜˊ','力':'ㄌㄧˋ',
+'剛':'ㄍㄤ','才':'ㄘㄞˊ','還':'ㄏㄞˊ','沒':'ㄇㄟˊ','已':'ㄧˇ','經':'ㄐㄧㄥ','突':'ㄊㄨ','然':'ㄖㄢˊ','忽':'ㄏㄨ','然':'ㄖㄢˊ','接':'ㄐㄧㄝ','著':'ㄓㄜ˙','然':'ㄖㄢˊ','後':'ㄏㄡˋ','先':'ㄒㄧㄢ','接':'ㄐㄧㄝ','下':'ㄒㄧㄚˋ','來':'ㄌㄞˊ','最':'ㄗㄨㄟˋ','後':'ㄏㄡˋ','終':'ㄓㄨㄥ','究':'ㄐㄧㄡˋ',
+'小':'ㄒㄧㄠˇ','心':'ㄒㄧㄣ','注':'ㄓㄨˋ','意':'ㄧˋ','努':'ㄋㄨˇ','力':'ㄌㄧˋ','加':'ㄐㄧㄚ','油':'ㄧㄡˊ','認':'ㄖㄣˋ','真':'ㄓㄣ','仔':'ㄗˇ','細':'ㄒㄧˋ','耐':'ㄋㄞˋ','心':'ㄒㄧㄣ','有':'ㄧㄡˇ','耐':'ㄋㄞˋ','心':'ㄒㄧㄣ','細':'ㄒㄧˋ','心':'ㄒㄧㄣ','大':'ㄉㄚˋ','方':'ㄈㄤ','勇':'ㄩㄥˇ','敢':'ㄍㄢˇ','積':'ㄐㄧ','極':'ㄐㄧˊ','主':'ㄓㄨˇ','動':'ㄉㄨㄥˋ','負':'ㄈㄨˋ','責':'ㄗㄜˊ',
+'光':'ㄍㄨㄤ','明':'ㄇㄧㄥˊ','黑':'ㄏㄟ','暗':'ㄢˋ','明':'ㄇㄧㄥˊ','亮':'ㄌㄧㄤˋ','閃':'ㄕㄢˇ','亮':'ㄌㄧㄤˋ','暖':'ㄋㄨㄢˇ','和':'ㄏㄜˊ','舒':'ㄕㄨ','服':'ㄈㄨˊ','涼':'ㄌㄧㄤˊ','爽':'ㄕㄨㄤˇ','寧':'ㄋㄧㄥˊ','靜':'ㄐㄧㄥˋ','安':'ㄢ','靜':'ㄐㄧㄥˋ','熱':'ㄖㄜˋ','鬧':'ㄋㄠˋ',
+'故':'ㄍㄨˋ','事':'ㄕˋ','故':'ㄍㄨˋ','鄉':'ㄒㄧㄤ','往':'ㄨㄤˇ','事':'ㄕˋ','往':'ㄨㄤˇ','來':'ㄌㄞˊ','離':'ㄌㄧˊ','別':'ㄅㄧㄝˊ','相':'ㄒㄧㄤ','遇':'ㄩˋ','巧':'ㄑㄧㄠˇ','合':'ㄏㄜˊ','意':'ㄧˋ','外':'ㄨㄞˋ','驚':'ㄐㄧㄥ','喜':'ㄒㄧˇ','無':'ㄨˊ','奈':'ㄋㄞˋ',
+'大':'ㄉㄚˋ','小':'ㄒㄧㄠˇ','聲':'ㄕㄥ','輕':'ㄑㄧㄥ','聲':'ㄕㄥ','細':'ㄒㄧˋ','語':'ㄩˇ','大':'ㄉㄚˋ','聲':'ㄕㄥ','呼':'ㄏㄨ','喊':'ㄏㄢˇ','悄':'ㄑㄧㄠˇ','悄':'ㄑㄧㄠˇ','地':'ㄉㄧˋ','靜':'ㄐㄧㄥˋ','靜':'ㄐㄧㄥˋ','地':'ㄉㄧˋ',
+'加':'ㄐㄧㄚ','進':'ㄐㄧㄣˋ','出':'ㄔㄨ','放':'ㄈㄤˋ','取':'ㄑㄩˇ','借':'ㄐㄧㄝˋ','還':'ㄏㄨㄢˊ','打':'ㄉㄚˇ','開':'ㄎㄞ','關':'ㄍㄨㄢ','上':'ㄕㄤˋ','鎖':'ㄙㄨㄛˇ',
+'整':'ㄓㄥˇ','理':'ㄌㄧˇ','收':'ㄕㄡ','拾':'ㄕˊ','整':'ㄓㄥˇ','齊':'ㄑㄧˊ','凌':'ㄌㄧㄥˊ','亂':'ㄌㄨㄢˋ','散':'ㄙㄢˋ','亂':'ㄌㄨㄢˋ',
+'寶':'ㄅㄠˇ','藏':'ㄘㄤˊ','傳':'ㄔㄨㄢˊ','說':'ㄕㄨㄛ','故':'ㄍㄨˋ','傳':'ㄔㄨㄢˊ','奇':'ㄑㄧˊ','珍':'ㄓㄣ','奇':'ㄑㄧˊ','神':'ㄕㄣˊ','祕':'ㄇㄧˋ','秘':'ㄇㄧˋ','密':'ㄇㄧˋ',
+'旅':'ㄌㄩˇ','行':'ㄒㄧㄥˊ','遠':'ㄩㄢˇ','足':'ㄗㄨˊ','出':'ㄔㄨ','發':'ㄈㄚ','冒':'ㄇㄠˋ','險':'ㄒㄧㄢˇ','探':'ㄊㄢˋ','險':'ㄒㄧㄢˇ','尋':'ㄒㄩㄣˊ','寶':'ㄅㄠˇ','探':'ㄊㄢˋ','索':'ㄙㄨㄛˇ','旅':'ㄌㄩˇ','途':'ㄊㄨˊ','途':'ㄊㄨˊ','中':'ㄓㄨㄥ',
+'興':'ㄒㄧㄥ','奮':'ㄈㄣˋ','期':'ㄑㄧˊ','待':'ㄉㄞˋ','擔':'ㄉㄢ','心':'ㄒㄧㄣ','放':'ㄈㄤˋ','心':'ㄒㄧㄣ','著':'ㄓㄜ˙','急':'ㄐㄧˊ','慌':'ㄏㄨㄤ','張':'ㄓㄤ','鎮':'ㄓㄣˋ','定':'ㄉㄧㄥˋ','冷':'ㄌㄥˇ','靜':'ㄐㄧㄥˋ',
+'出':'ㄔㄨ','發':'ㄈㄚ','抵':'ㄉㄧˇ','達':'ㄉㄚˊ','回':'ㄏㄨㄟˊ','程':'ㄔㄥˊ','路':'ㄌㄨˋ','程':'ㄔㄥˊ','一':'ㄧ','路':'ㄌㄨˋ','平':'ㄆㄧㄥˊ','安':'ㄢ','順':'ㄕㄨㄣˋ','利':'ㄌㄧˋ',
+'大':'ㄉㄚˋ','喊':'ㄏㄢˇ','呼':'ㄏㄨ','叫':'ㄐㄧㄠˋ','喜':'ㄒㄧˇ','出':'ㄔㄨ','望':'ㄨㄤˋ','外':'ㄨㄞˋ','大':'ㄉㄚˋ','吃':'ㄔ','一':'ㄧ','驚':'ㄐㄧㄥ',
+'討':'ㄊㄠˇ','論':'ㄌㄨㄣˋ','商':'ㄕㄤ','量':'ㄌㄧㄤˋ','決':'ㄐㄩㄝˊ','定':'ㄉㄧㄥˋ','同':'ㄊㄨㄥˊ','意':'ㄧˋ','反':'ㄈㄢˇ','對':'ㄉㄨㄟˋ','贊':'ㄗㄢˋ','成':'ㄔㄥˊ',
+'特':'ㄊㄜˋ','別':'ㄅㄧㄝˊ','格':'ㄍㄜˊ','外':'ㄨㄞˋ','尤':'ㄧㄡˊ','其':'ㄑㄧˊ','尤':'ㄧㄡˊ','其':'ㄑㄧˊ','是':'ㄕˋ',
+'全':'ㄑㄩㄢˊ','部':'ㄅㄨˋ','整':'ㄓㄥˇ','個':'ㄍㄜˋ','所':'ㄙㄨㄛˇ','有':'ㄧㄡˇ','到':'ㄉㄠˋ','處':'ㄔㄨˋ','各':'ㄍㄜˋ','地':'ㄉㄧˋ','四':'ㄙˋ','處':'ㄔㄨˋ',
+'換':'ㄏㄨㄢˋ','句':'ㄐㄩˋ','話':'ㄏㄨㄚˋ','說':'ㄕㄨㄛ','也':'ㄧㄝˇ','就':'ㄐㄧㄡˋ','是':'ㄕˋ','說':'ㄕㄨㄛ',
+'濟':'ㄐㄧˋ','州':'ㄓㄡ','珍':'ㄓㄣ','珠':'ㄓㄨ','港':'ㄍㄤˇ','灣':'ㄨㄢ','洲':'ㄓㄡ','亞':'ㄧㄚˋ','洲':'ㄓㄡ','歐':'ㄡ','洲':'ㄓㄡ','非':'ㄈㄟ','洲':'ㄓㄡ','美':'ㄇㄟˇ','洲':'ㄓㄡ',
+'幫':'ㄅㄤ','忙':'ㄇㄤˊ','協':'ㄒㄧㄝˊ','助':'ㄓㄨˋ','支':'ㄓ','持':'ㄔˊ','照':'ㄓㄠˋ','顧':'ㄍㄨˋ','守':'ㄕㄡˇ','護':'ㄏㄨˋ','保':'ㄅㄠˇ','護':'ㄏㄨˋ','愛':'ㄞˋ','護':'ㄏㄨˋ','珍':'ㄓㄣ','惜':'ㄒㄧ',
+'刷':'ㄕㄨㄚ','牙':'ㄧㄚˊ','洗':'ㄒㄧˇ','臉':'ㄌㄧㄢˇ','梳':'ㄕㄨ','頭':'ㄊㄡˊ','穿':'ㄔㄨㄢ','衣':'ㄧ','服':'ㄈㄨˊ','吃':'ㄔ','早':'ㄗㄠˇ','餐':'ㄘㄢ','上':'ㄕㄤˋ','學':'ㄒㄩㄝˊ',
+'傳':'ㄔㄨㄢˊ','統':'ㄊㄨㄥˇ','節':'ㄐㄧㄝˊ','日':'ㄖˋ','習':'ㄒㄧˊ','俗':'ㄙㄨˊ','文':'ㄨㄣˊ','化':'ㄏㄨㄚˋ','歷':'ㄌㄧˋ','史':'ㄕˇ','故':'ㄍㄨˋ','鄉':'ㄒㄧㄤ',
+'繁':'ㄈㄢˊ','榮':'ㄖㄨㄥˊ','進':'ㄐㄧㄣˋ','步':'ㄅㄨˋ','發':'ㄈㄚ','展':'ㄓㄢˇ','改':'ㄍㄞˇ','變':'ㄅㄧㄢˋ','成':'ㄔㄥˊ','長':'ㄓㄤˇ','茁':'ㄓㄨㄛˊ','壯':'ㄓㄨㄤˋ',
+'微':'ㄨㄟ','笑':'ㄒㄧㄠˋ','點':'ㄉㄧㄢˇ','頭':'ㄊㄡˊ','搖':'ㄧㄠˊ','頭':'ㄊㄡˊ','揮':'ㄏㄨㄟ','手':'ㄕㄡˇ','握':'ㄨㄛˋ','手':'ㄕㄡˇ','擁':'ㄩㄥ','抱':'ㄅㄠˋ',
+'水':'ㄕㄨㄟˇ','果':'ㄍㄨㄛˇ','蔬':'ㄕㄨ','菜':'ㄘㄞˋ','糧':'ㄌㄧㄤˊ','食':'ㄕˊ','農':'ㄋㄨㄥˊ','業':'ㄧㄝˋ','工':'ㄍㄨㄥ','業':'ㄧㄝˋ','商':'ㄕㄤ','業':'ㄧㄝˋ','科':'ㄎㄜ','技':'ㄐㄧˋ',
+'繞':'ㄖㄠˋ','圈':'ㄑㄩㄢ','排':'ㄆㄞˊ','隊':'ㄉㄨㄟˋ','輪':'ㄌㄨㄣˊ','流':'ㄌㄧㄡˊ','輪':'ㄌㄨㄣˊ','到':'ㄉㄠˋ','排':'ㄆㄞˊ','好':'ㄏㄠˇ',
+'第':'ㄉㄧˋ','名':'ㄇㄧㄥˊ','冠':'ㄍㄨㄢˋ','軍':'ㄐㄩㄣ','亞':'ㄧㄚˋ','軍':'ㄐㄩㄣ','季':'ㄐㄧˋ','軍':'ㄐㄩㄣ','勝':'ㄕㄥˋ','利':'ㄌㄧˋ','失':'ㄕ','敗':'ㄅㄞˋ',
+'節':'ㄐㄧㄝˊ','省':'ㄕㄥˇ','愛':'ㄞˋ','惜':'ㄒㄧ','浪':'ㄌㄤˋ','費':'ㄈㄟˋ','節':'ㄐㄧㄝˊ','約':'ㄩㄝ','資':'ㄗ','源':'ㄩㄢˊ','環':'ㄏㄨㄢˊ','保':'ㄅㄠˇ','愛':'ㄞˋ','護':'ㄏㄨˋ','地':'ㄉㄧˋ','球':'ㄑㄧㄡˊ',
+'過':'ㄍㄨㄛˋ','程':'ㄔㄥˊ','結':'ㄐㄧㄝˊ','局':'ㄐㄩˊ','結':'ㄐㄧㄝˊ','尾':'ㄨㄟˇ','最':'ㄗㄨㄟˋ','終':'ㄓㄨㄥ','結':'ㄐㄧㄝˊ','果':'ㄍㄨㄛˇ',
+'那':'ㄋㄚˋ','裡':'ㄌㄧˇ','這':'ㄓㄜˋ','裡':'ㄌㄧˇ','那':'ㄋㄚˋ','邊':'ㄅㄧㄢ','這':'ㄓㄜˋ','邊':'ㄅㄧㄢ','哪':'ㄋㄚˇ','裡':'ㄌㄧˇ',
+'接':'ㄐㄧㄝ','受':'ㄕㄡˋ','拒':'ㄐㄩˋ','絕':'ㄐㄩㄝˊ','答':'ㄉㄚˊ','應':'ㄧㄥ','允':'ㄩㄣˇ','許':'ㄒㄩˇ','許':'ㄒㄩˇ','可':'ㄎㄜˇ','批':'ㄆㄧ','准':'ㄓㄨㄣˇ',
+'身':'ㄕㄣ','材':'ㄘㄞˊ','外':'ㄨㄞˋ','貌':'ㄇㄠˋ','個':'ㄍㄜˋ','子':'ㄗˇ','模':'ㄇㄡˊ','樣':'ㄧㄤˋ','打':'ㄉㄚˇ','扮':'ㄅㄢˋ',
+'上':'ㄕㄤˋ','下':'ㄒㄧㄚˋ','班':'ㄅㄢ','時':'ㄕˊ','間':'ㄐㄧㄢ',
+'接':'ㄐㄧㄝ','連':'ㄌㄧㄢˊ','連':'ㄌㄧㄢˊ','續':'ㄒㄩˋ','不':'ㄅㄨˋ','停':'ㄊㄧㄥˊ','反':'ㄈㄢˇ','復':'ㄈㄨˋ','重':'ㄔㄨㄥˊ','複':'ㄈㄨˋ',
+'忽':'ㄏㄨ','高':'ㄍㄠ','忽':'ㄏㄨ','低':'ㄉㄧ','忽':'ㄏㄨ','快':'ㄎㄨㄞˋ','忽':'ㄏㄨ','慢':'ㄇㄢˋ',
+'春':'ㄔㄨㄣ','風':'ㄈㄥ','細':'ㄒㄧˋ','雨':'ㄩˇ','夏':'ㄒㄧㄚˋ','日':'ㄖˋ','炎':'ㄧㄢˊ','炎':'ㄧㄢˊ','秋':'ㄑㄧㄡ','高':'ㄍㄠ','氣':'ㄑㄧˋ','爽':'ㄕㄨㄤˇ','寒':'ㄏㄢˊ','風':'ㄈㄥ','刺':'ㄘˋ','骨':'ㄍㄨˇ',
+'活':'ㄏㄨㄛˊ','潑':'ㄆㄛ','可':'ㄎㄜˇ','愛':'ㄞˋ','天':'ㄊㄧㄢ','真':'ㄓㄣ','活':'ㄏㄨㄛˊ','潑':'ㄆㄛ','開':'ㄎㄞ','朗':'ㄌㄤˇ','熱':'ㄖㄜˋ','情':'ㄑㄧㄥˊ','大':'ㄉㄚˋ','方':'ㄈㄤ',
+'很':'ㄏㄣˇ','棒':'ㄅㄤˋ','真':'ㄓㄣ','棒':'ㄅㄤˋ','太':'ㄊㄞˋ','好':'ㄏㄠˇ','了':'ㄌㄜ˙','不':'ㄅㄨˋ','錯':'ㄘㄨㄛˋ','很':'ㄏㄣˇ','好':'ㄏㄠˇ',
+'不':'ㄅㄨˋ','知':'ㄓ','道':'ㄉㄠˋ','不':'ㄅㄨˋ','清':'ㄑㄧㄥ','楚':'ㄔㄨˇ','搞':'ㄍㄠˇ','不':'ㄅㄨˋ','清':'ㄑㄧㄥ','楚':'ㄔㄨˇ',
+'大':'ㄉㄚˋ','聲':'ㄕㄥ','說':'ㄕㄨㄛ','出':'ㄔㄨ','來':'ㄌㄞˊ','輕':'ㄑㄧㄥ','輕':'ㄑㄧㄥ','地':'ㄉㄧˋ','說':'ㄕㄨㄛ',
+'心':'ㄒㄧㄣ','想':'ㄒㄧㄤˇ','事':'ㄕˋ','成':'ㄔㄥˊ','天':'ㄊㄧㄢ','從':'ㄘㄨㄥˊ','人':'ㄖㄣˊ','願':'ㄩㄢˋ',
+'重':'ㄓㄨㄥˋ','要':'ㄧㄠˋ','意':'ㄧˋ','義':'ㄧˋ','值':'ㄓˊ','得':'ㄉㄜ˙','值':'ㄓˊ','錢':'ㄑㄧㄢˊ','珍':'ㄓㄣ','貴':'ㄍㄨㄟˋ',
+'完':'ㄨㄢˊ','美':'ㄇㄟˇ','完':'ㄨㄢˊ','善':'ㄕㄢˋ','完':'ㄨㄢˊ','整':'ㄓㄥˇ','完':'ㄨㄢˊ','全':'ㄑㄩㄢˊ',
+'一':'ㄧ','般':'ㄅㄢ','通':'ㄊㄨㄥ','常':'ㄔㄤˊ','平':'ㄆㄧㄥˊ','常':'ㄔㄤˊ','普':'ㄆㄨˇ','通':'ㄊㄨㄥ','平':'ㄆㄧㄥˊ','凡':'ㄈㄢˊ',
+'忘':'ㄨㄤˋ','記':'ㄐㄧˋ','記':'ㄐㄧˋ','住':'ㄓㄨˋ','牢':'ㄌㄠˊ','記':'ㄐㄧˋ','留':'ㄌㄧㄡˊ','意':'ㄧˋ',
+'搬':'ㄅㄢ','移':'ㄧˊ','轉':'ㄓㄨㄢˇ','移':'ㄧˊ','前':'ㄑㄧㄢˊ','進':'ㄐㄧㄣˋ','後':'ㄏㄡˋ','退':'ㄊㄨㄟˋ','上':'ㄕㄤˋ','升':'ㄕㄥ','下':'ㄒㄧㄚˋ','降':'ㄐㄧㄤˋ',
+'生':'ㄕㄥ','命':'ㄇㄧㄥˋ','生':'ㄕㄥ','活':'ㄏㄨㄛˊ','生':'ㄕㄥ','存':'ㄘㄨㄣˊ','生':'ㄕㄥ','長':'ㄓㄤˇ','生':'ㄕㄥ','機':'ㄐㄧ',
+'盡':'ㄐㄧㄣˋ','力':'ㄌㄧˋ','盡':'ㄐㄧㄣˋ','情':'ㄑㄧㄥˊ','全':'ㄑㄩㄢˊ','力':'ㄌㄧˋ','以':'ㄧˇ','赴':'ㄈㄨˋ',
+'時':'ㄕˊ','刻':'ㄎㄜˋ','常':'ㄔㄤˊ','常':'ㄔㄤˊ','有':'ㄧㄡˇ','時':'ㄕˊ','偶':'ㄡˇ','爾':'ㄦˇ','難':'ㄋㄢˊ','得':'ㄉㄜ˙',
+'打':'ㄉㄚˇ','招':'ㄓㄠ','呼':'ㄏㄨ','問':'ㄨㄣˋ','好':'ㄏㄠˇ','道':'ㄉㄠˋ','謝':'ㄒㄧㄝˋ','道':'ㄉㄠˋ','歉':'ㄑㄧㄢˋ','道':'ㄉㄠˋ','別':'ㄅㄧㄝˊ',
+'充':'ㄔㄨㄥ','滿':'ㄇㄢˇ','豐':'ㄈㄥ','富':'ㄈㄨˋ','豐':'ㄈㄥ','盛':'ㄕㄥˋ','充':'ㄔㄨㄥ','實':'ㄕˊ','有':'ㄧㄡˇ','益':'ㄧˋ',
+'語':'ㄩˇ','氣':'ㄑㄧˋ','態':'ㄊㄞˋ','度':'ㄉㄨˋ','表':'ㄅㄧㄠˇ','情':'ㄑㄧㄥˊ','動':'ㄉㄨㄥˋ','作':'ㄗㄨㄛˋ','行':'ㄒㄧㄥˊ','為':'ㄨㄟˊ',
+'遊':'ㄧㄡˊ','玩':'ㄨㄢˊ','觀':'ㄍㄨㄢ','光':'ㄍㄨㄤ','參':'ㄘㄢ','觀':'ㄍㄨㄢ','訪':'ㄈㄤˇ','問':'ㄨㄣˋ','旅':'ㄌㄩˇ','遊':'ㄧㄡˊ',
+'驚':'ㄐㄧㄥ','嘆':'ㄊㄢˋ','感':'ㄍㄢˇ','嘆':'ㄊㄢˋ','讚':'ㄗㄢˋ','嘆':'ㄊㄢˋ','佩':'ㄆㄟˋ','服':'ㄈㄨˊ',
+'冒':'ㄇㄠˋ','著':'ㄓㄜ˙','風':'ㄈㄥ','雨':'ㄩˇ','頂':'ㄉㄧㄥˇ','著':'ㄓㄜ˙','烈':'ㄌㄧㄝˋ','日':'ㄖˋ',
+'看':'ㄎㄢˋ','見':'ㄐㄧㄢˋ','瞧':'ㄑㄧㄠˊ','見':'ㄐㄧㄢˋ','發':'ㄈㄚ','現':'ㄒㄧㄢˋ','注':'ㄓㄨˋ','意':'ㄧˋ','觀':'ㄍㄨㄢ','察':'ㄔㄚˊ',
+'高':'ㄍㄠ','山':'ㄕㄢ','峻':'ㄐㄩㄣˋ','嶺':'ㄌㄧㄥˇ','深':'ㄕㄣ','谷':'ㄍㄨˇ','平':'ㄆㄧㄥˊ','原':'ㄩㄢˊ','沙':'ㄕㄚ','漠':'ㄇㄛˋ','叢':'ㄘㄨㄥˊ','林':'ㄌㄧㄣˊ',
+'跟':'ㄍㄣ','隨':'ㄙㄨㄟˊ','帶':'ㄉㄞˋ','領':'ㄌㄧㄥˇ','引':'ㄧㄣˇ','導':'ㄉㄠˇ','指':'ㄓˇ','引':'ㄧㄣˇ','嚮':'ㄒㄧㄤˋ','導':'ㄉㄠˇ',
+'下':'ㄒㄧㄚˋ','去':'ㄑㄩˋ','上':'ㄕㄤˋ','來':'ㄌㄞˊ','進':'ㄐㄧㄣˋ','去':'ㄑㄩˋ','出':'ㄔㄨ','來':'ㄌㄞˊ','回':'ㄏㄨㄟˊ','來':'ㄌㄞˊ','過':'ㄍㄨㄛˋ','來':'ㄌㄞˊ','過':'ㄍㄨㄛˋ','去':'ㄑㄩˋ',
+'大':'ㄉㄚˋ','步':'ㄅㄨˋ','走':'ㄗㄡˇ','來':'ㄌㄞˊ','小':'ㄒㄧㄠˇ','跑':'ㄆㄠˇ','輕':'ㄑㄧㄥ','輕':'ㄑㄧㄥ','飄':'ㄆㄧㄠ','飄':'ㄆㄧㄠ',
+'長':'ㄔㄤˊ','大':'ㄉㄚˋ','成':'ㄔㄥˊ','人':'ㄖㄣˊ','長':'ㄔㄤˊ','大':'ㄉㄚˋ','以':'ㄧˇ','後':'ㄏㄡˋ','將':'ㄐㄧㄤ','來':'ㄌㄞˊ','未':'ㄨㄟˋ','來':'ㄌㄞˊ','以':'ㄧˇ','後':'ㄏㄡˋ',
+// additional common characters
+'兒':'ㄦˊ','女':'ㄋㄩˇ','男':'ㄋㄢˊ','孩':'ㄏㄞˊ','小':'ㄒㄧㄠˇ','朋':'ㄆㄥˊ','友':'ㄧㄡˇ','鄰':'ㄌㄧㄣˊ','居':'ㄐㄩ',
+'人':'ㄖㄣˊ','力':'ㄌㄧˋ','出':'ㄔㄨ','入':'ㄖㄨˋ','又':'ㄧㄡˋ','大':'ㄉㄚˋ','山':'ㄕㄢ','工':'ㄍㄨㄥ','己':'ㄐㄧˇ','干':'ㄍㄢ',
+'也':'ㄧㄝˇ','久':'ㄐㄧㄡˇ','之':'ㄓ','亡':'ㄨㄤˊ','凡':'ㄈㄢˊ','也':'ㄧㄝˇ','于':'ㄩˊ','乘':'ㄔㄥˊ',
+'仁':'ㄖㄣˊ','什':'ㄕㄣˊ','介':'ㄐㄧㄝˋ','仔':'ㄗˇ','代':'ㄉㄞˋ','令':'ㄌㄧㄥˋ','依':'ㄧ','借':'ㄐㄧㄝˋ','停':'ㄊㄧㄥˊ','傳':'ㄔㄨㄢˊ','全':'ㄑㄩㄢˊ','共':'ㄍㄨㄥˋ','再':'ㄗㄞˋ','兵':'ㄅㄧㄥ','典':'ㄉㄧㄢˇ','其':'ㄑㄧˊ','克':'ㄎㄜˋ','免':'ㄇㄧㄢˇ','初':'ㄔㄨ','别':'ㄅㄧㄝˊ','利':'ㄌㄧˋ','到':'ㄉㄠˋ',
+'印':'ㄧㄣˋ','卻':'ㄑㄩㄝˋ','台':'ㄊㄞˊ','合':'ㄏㄜˊ','回':'ㄏㄨㄟˊ','因':'ㄧㄣ','在':'ㄗㄞˋ','型':'ㄒㄧㄥˊ','均':'ㄐㄩㄣ','報':'ㄅㄠˋ','品':'ㄆㄧㄣˇ','哈':'ㄏㄚ','噢':'ㄛ˙','嗯':'ㄣ','哇':'ㄨㄚ','喂':'ㄨㄟˋ','哎':'ㄞ','哼':'ㄏㄥ','嗨':'ㄏㄞ',
+'塊':'ㄎㄨㄞˋ','在':'ㄗㄞˋ','地':'ㄉㄧˋ','坐':'ㄗㄨㄛˋ','城':'ㄔㄥˊ','場':'ㄔㄤˊ','增':'ㄗㄥ','媽':'ㄇㄚ','孫':'ㄙㄨㄣ','季':'ㄐㄧˋ','官':'ㄍㄨㄢ','定':'ㄉㄧㄥˋ','宜':'ㄧˊ','客':'ㄎㄜˋ','客':'ㄎㄜˋ','氣':'ㄑㄧˋ','家':'ㄐㄧㄚ','富':'ㄈㄨˋ','富':'ㄈㄨˋ','裕':'ㄩˋ',
+'滿':'ㄇㄢˇ','漫':'ㄇㄢˋ','海':'ㄏㄞˇ','洋':'ㄧㄤˊ','泳':'ㄩㄥˇ','流':'ㄌㄧㄡˊ','泡':'ㄆㄠˋ','波':'ㄅㄛ','浪':'ㄌㄤˋ','游':'ㄧㄡˊ','泳':'ㄩㄥˇ','湖':'ㄏㄨˊ','池':'ㄔˊ','河':'ㄏㄜˊ','流':'ㄌㄧㄡˊ',
+'特':'ㄊㄜˋ','別':'ㄅㄧㄝˊ','種':'ㄓㄨㄥˇ','類':'ㄌㄟˋ','種':'ㄓㄨㄥˇ','類':'ㄌㄟˋ','品':'ㄆㄧㄣˇ','種':'ㄓㄨㄥˇ','品':'ㄆㄧㄣˇ','質':'ㄓˊ','質':'ㄓˊ','量':'ㄌㄧㄤˋ','量':'ㄌㄧㄤˋ',
+'數':'ㄕㄨˋ','量':'ㄌㄧㄤˋ','數':'ㄕㄨˋ','目':'ㄇㄨˋ','金':'ㄐㄧㄣ','額':'ㄜˊ','費':'ㄈㄟˋ','用':'ㄩㄥˋ','價':'ㄐㄧㄚˋ','格':'ㄍㄜˊ','免':'ㄇㄧㄢˇ','費':'ㄈㄟˋ',
+'班':'ㄅㄢ','級':'ㄐㄧˊ','年':'ㄋㄧㄢˊ','級':'ㄐㄧˊ','組':'ㄗㄨˇ','隊':'ㄉㄨㄟˋ','社':'ㄕㄜˋ','團':'ㄊㄨㄢˊ','會':'ㄏㄨㄟˋ','員':'ㄩㄢˊ',
+'故':'ㄍㄨˋ','鄉':'ㄒㄧㄤ','他':'ㄊㄚ','鄉':'ㄒㄧㄤ','異':'ㄧˋ','鄉':'ㄒㄧㄤ','外':'ㄨㄞˋ','地':'ㄉㄧˋ','遠':'ㄩㄢˇ','方':'ㄈㄤ',
+'媽':'ㄇㄚ','爸':'ㄅㄚˋ','家':'ㄐㄧㄚ','人':'ㄖㄣˊ','全':'ㄑㄩㄢˊ','家':'ㄐㄧㄚ','一':'ㄧ','家':'ㄐㄧㄚ','人':'ㄖㄣˊ',
+'誰':'ㄕㄟˊ','哪':'ㄋㄚˇ','為':'ㄨㄟˋ','何':'ㄏㄜˊ','怎':'ㄗㄣˇ','樣':'ㄧㄤˋ','如':'ㄖㄨˊ','何':'ㄏㄜˊ','為':'ㄨㄟˋ','什':'ㄕㄣˊ','麼':'ㄇㄜ˙',
+'麗':'ㄌㄧˋ','嶽':'ㄩㄝˋ','峰':'ㄈㄥ','巔':'ㄉㄧㄢ','山':'ㄕㄢ','頂':'ㄉㄧㄥˇ','山':'ㄕㄢ','腳':'ㄐㄧㄠˇ','山':'ㄕㄢ','坡':'ㄆㄛ',
+'答':'ㄉㄚˊ','覆':'ㄈㄨˋ','回':'ㄏㄨㄟˊ','答':'ㄉㄚˊ','回':'ㄏㄨㄟˊ','覆':'ㄈㄨˋ','解':'ㄐㄧㄝˇ','釋':'ㄕˋ','說':'ㄕㄨㄛ','明':'ㄇㄧㄥˊ',
+'提':'ㄊㄧˊ','問':'ㄨㄣˋ','詢':'ㄒㄩㄣˊ','問':'ㄨㄣˋ','請':'ㄑㄧㄥˇ','問':'ㄨㄣˋ','發':'ㄈㄚ','問':'ㄨㄣˋ',
+'聰':'ㄘㄨㄥ','敏':'ㄇㄧㄣˇ','靈':'ㄌㄧㄥˊ','巧':'ㄑㄧㄠˇ','機':'ㄐㄧ','靈':'ㄌㄧㄥˊ','靈':'ㄌㄧㄥˊ','活':'ㄏㄨㄛˊ',
+'大':'ㄉㄚˋ','樹':'ㄕㄨˋ','小':'ㄒㄧㄠˇ','草':'ㄘㄠˇ','綠':'ㄌㄩˋ','葉':'ㄧㄝˋ','鮮':'ㄒㄧㄢ','花':'ㄏㄨㄚ','果':'ㄍㄨㄛˇ','實':'ㄕˊ','種':'ㄓㄨㄥˇ','子':'ㄗˇ',
+'採':'ㄘㄞˇ','摘':'ㄓㄞ','收':'ㄕㄡ','割':'ㄍㄜ','耕':'ㄍㄥ','種':'ㄓㄨㄥˋ','播':'ㄅㄛ','種':'ㄓㄨㄥˋ','灌':'ㄍㄨㄢˋ','溉':'ㄍㄞˋ','施':'ㄕ','肥':'ㄈㄟˊ',
+'車':'ㄔㄜ','船':'ㄔㄨㄢˊ','飛':'ㄈㄟ','機':'ㄐㄧ','火':'ㄏㄨㄛˇ','車':'ㄔㄜ','腳':'ㄐㄧㄠˇ','踏':'ㄊㄚˋ','車':'ㄔㄜ','機':'ㄐㄧ','車':'ㄔㄜ','公':'ㄍㄨㄥ','車':'ㄔㄜ','計':'ㄐㄧˋ','程':'ㄔㄥˊ','車':'ㄔㄜ',
+'橋':'ㄑㄧㄠˊ','梁':'ㄌㄧㄤˊ','隧':'ㄙㄨㄟˋ','道':'ㄉㄠˋ','鐵':'ㄊㄧㄝˇ','路':'ㄌㄨˋ','公':'ㄍㄨㄥ','路':'ㄌㄨˋ','高':'ㄍㄠ','速':'ㄙㄨˋ','公':'ㄍㄨㄥ','路':'ㄌㄨˋ',
+'選':'ㄒㄩㄢˇ','手':'ㄕㄡˇ','運':'ㄩㄣˋ','動':'ㄉㄨㄥˋ','員':'ㄩㄢˊ','選':'ㄒㄩㄢˇ','手':'ㄕㄡˇ','裁':'ㄘㄞˊ','判':'ㄆㄢˋ',
+'比':'ㄅㄧˇ','賽':'ㄙㄞˋ','競':'ㄐㄧㄥˋ','爭':'ㄓㄥ','爭':'ㄓㄥ','奪':'ㄉㄨㄛˊ','奮':'ㄈㄣˋ','戰':'ㄓㄢˋ','拼':'ㄆㄧㄣ','搏':'ㄅㄛˊ',
+'鍵':'ㄐㄧㄢˋ','盤':'ㄆㄢˊ','電':'ㄉㄧㄢˋ','腦':'ㄋㄠˇ','手':'ㄕㄡˇ','機':'ㄐㄧ','平':'ㄆㄧㄥˊ','板':'ㄅㄢˇ','電':'ㄉㄧㄢˋ','視':'ㄕˋ','收':'ㄕㄡ','音':'ㄧㄣ','機':'ㄐㄧ','相':'ㄒㄧㄤ','機':'ㄐㄧ',
+'通':'ㄊㄨㄥ','訊':'ㄒㄩㄣˋ','網':'ㄨㄤˇ','路':'ㄌㄨˋ','手':'ㄕㄡˇ','機':'ㄐㄧ','電':'ㄉㄧㄢˋ','話':'ㄏㄨㄚˋ','電':'ㄉㄧㄢˋ','郵':'ㄧㄡˊ',
+'啟':'ㄑㄧˇ','程':'ㄔㄥˊ','登':'ㄉㄥ','陸':'ㄌㄨˋ','起':'ㄑㄧˇ','飛':'ㄈㄟ','降':'ㄐㄧㄤˋ','落':'ㄌㄨㄛˋ',
+'獲':'ㄏㄨㄛˋ','得':'ㄉㄜ˙','取':'ㄑㄩˇ','得':'ㄉㄜ˙','贏':'ㄧㄥˊ','得':'ㄉㄜ˙','拿':'ㄋㄚˊ','到':'ㄉㄠˋ',
+'高':'ㄍㄠ','峰':'ㄈㄥ','山':'ㄕㄢ','頂':'ㄉㄧㄥˇ','山':'ㄕㄢ','腳':'ㄐㄧㄠˇ','山':'ㄕㄢ','間':'ㄐㄧㄢ','山':'ㄕㄢ','谷':'ㄍㄨˇ','山':'ㄕㄢ','路':'ㄌㄨˋ',
+'種':'ㄓㄨㄥˇ','植':'ㄓˊ','動':'ㄉㄨㄥˋ','物':'ㄨˋ','植':'ㄓˊ','物':'ㄨˋ','生':'ㄕㄥ','物':'ㄨˋ','微':'ㄨㄟ','生':'ㄕㄥ','物':'ㄨˋ',
+'下':'ㄒㄧㄚˋ','雨':'ㄩˇ','下':'ㄒㄧㄚˋ','雪':'ㄒㄩㄝˇ','颱':'ㄊㄞ','風':'ㄈㄥ','地':'ㄉㄧˋ','震':'ㄓㄣˋ','洪':'ㄏㄨㄥˊ','水':'ㄕㄨㄟˇ','乾':'ㄍㄢ','旱':'ㄏㄢˋ',
+// Key characters from common lesson content
+'裡':'ㄌㄧˇ','理':'ㄌㄧˇ','禮':'ㄌㄧˇ','離':'ㄌㄧˊ','利':'ㄌㄧˋ','厲':'ㄌㄧˋ','勵':'ㄌㄧˋ','歷':'ㄌㄧˋ','力':'ㄌㄧˋ',
+'迷':'ㄇㄧˊ','謎':'ㄇㄧˊ','秘':'ㄇㄧˋ','密':'ㄇㄧˋ',
+'找':'ㄓㄠˇ','照':'ㄓㄠˋ','朝':'ㄓㄠ','招':'ㄓㄠ','著':'ㄓㄜ˙',
+'一':'ㄧ','已':'ㄧˇ','以':'ㄧˇ','意':'ㄧˋ','義':'ㄧˋ','易':'ㄧˋ','異':'ㄧˋ',
+'幸':'ㄒㄧㄥˋ','行':'ㄒㄧㄥˊ','形':'ㄒㄧㄥˊ','型':'ㄒㄧㄥˊ','醒':'ㄒㄧㄥˇ','興':'ㄒㄧㄥ',
+'景':'ㄐㄧㄥˇ','境':'ㄐㄧㄥˋ','鏡':'ㄐㄧㄥˋ','競':'ㄐㄧㄥˋ','靜':'ㄐㄧㄥˋ',
+'頭':'ㄊㄡˊ','投':'ㄊㄡˊ','透':'ㄊㄡˋ','偷':'ㄊㄡ',
+'步':'ㄅㄨˋ','部':'ㄅㄨˋ','布':'ㄅㄨˋ','補':'ㄅㄨˇ','不':'ㄅㄨˋ',
+'帶':'ㄉㄞˋ','代':'ㄉㄞˋ','待':'ㄉㄞˋ','戴':'ㄉㄞˋ',
+'急':'ㄐㄧˊ','集':'ㄐㄧˊ','計':'ㄐㄧˋ','紀':'ㄐㄧˋ','記':'ㄐㄧˋ','際':'ㄐㄧˋ',
+'仙':'ㄒㄧㄢ','先':'ㄒㄧㄢ','鮮':'ㄒㄧㄢ','閒':'ㄒㄧㄢˊ','賢':'ㄒㄧㄢˊ',
+'錯':'ㄘㄨㄛˋ','措':'ㄘㄨㄛˋ','挫':'ㄘㄨㄛˋ',
+'光':'ㄍㄨㄤ','廣':'ㄍㄨㄤˇ','逛':'ㄍㄨㄤˋ',
+'風':'ㄈㄥ','瘋':'ㄈㄥ','楓':'ㄈㄥ','封':'ㄈㄥ',
+'報':'ㄅㄠˋ','抱':'ㄅㄠˋ','飽':'ㄅㄠˇ','跑':'ㄆㄠˇ','泡':'ㄆㄠˋ',
+'活':'ㄏㄨㄛˊ','火':'ㄏㄨㄛˇ','或':'ㄏㄨㄛˊ','獲':'ㄏㄨㄛˋ','貨':'ㄏㄨㄛˋ',
+'長':'ㄔㄤˊ','常':'ㄔㄤˊ','場':'ㄔㄤˊ','嘗':'ㄔㄤˊ',
+'種':'ㄓㄨㄥˇ','重':'ㄓㄨㄥˋ','眾':'ㄓㄨㄥˋ','中':'ㄓㄨㄥ','終':'ㄓㄨㄥ',
+'人':'ㄖㄣˊ','任':'ㄖㄣˋ','認':'ㄖㄣˋ','仁':'ㄖㄣˊ','忍':'ㄖㄣˇ',
+'展':'ㄓㄢˇ','站':'ㄓㄢˋ','戰':'ㄓㄢˋ','占':'ㄓㄢˋ',
+'相':'ㄒㄧㄤ','箱':'ㄒㄧㄤ','鄉':'ㄒㄧㄤ','香':'ㄒㄧㄤ','祥':'ㄒㄧㄤˊ',
+'解':'ㄐㄧㄝˇ','接':'ㄐㄧㄝ','結':'ㄐㄧㄝˊ','節':'ㄐㄧㄝˊ','街':'ㄐㄧㄝ','界':'ㄐㄧㄝˋ',
+'用':'ㄩㄥˋ','勇':'ㄩㄥˇ','永':'ㄩㄥˇ','泳':'ㄩㄥˇ',
+'色':'ㄙㄜˋ','測':'ㄘㄜˋ','側':'ㄘㄜˋ','策':'ㄘㄜˋ',
+};
+
+// State for each type
+const tbState = {
+  sent: { items: [], size: 38 },
+  art:  { items: [], size: 38 }
+};
+
+// Parse text with 【字|注音】 notation
+function tbParse(text) {
+  const items = []; let i = 0;
+  while (i < text.length) {
+    if (text[i] === '\n') {
+      items.push({ char: '\n', zhuyin: '', blank: false, isPara: true });
+      i++;
+    } else if (text[i] === '【') {
+      const end = text.indexOf('】', i);
+      if (end !== -1) {
+        const inner = text.slice(i+1, end), bar = inner.indexOf('|');
+        if (bar !== -1) {
+          const chars = [...inner.slice(0, bar)], zy = inner.slice(bar+1);
+          chars.forEach(c => items.push({ char:c, zhuyin:zy, blank:true, isMarked:true }));
+        } else {
+          [...inner].forEach(c => items.push({ char:c, zhuyin:'', blank:false }));
+        }
+        i = end + 1;
+      } else i++;
+    } else {
+      const c = text[i];
+      const isPunct = /[，。！？、；：「」『』（）《》〈〉【】…—\s]/.test(c);
+      items.push({ char: c, zhuyin: CZY[c] || '', blank: false, isPunct });
+      i++;
+    }
+  }
+  return items;
+}
+
+// Render character grid into A4 pages
+function tbRenderGrid(type, items, rowsPerCol) {
+  const state = tbState[type];
+  const size  = state.size;
+
+  // Split items at paragraph breaks
+  const paragraphs = [];
+  let cur = [];
+  items.forEach(it => {
+    if (it.isPara) { if (cur.length) { paragraphs.push(cur); cur = []; } }
+    else cur.push(it);
+  });
+  if (cur.length) paragraphs.push(cur);
+
+  // Build flat column list with spacers for paragraphs
+  const cols = []; // [{items, spacer}]
+  paragraphs.forEach((para, pi) => {
+    if (pi > 0) cols.push({ spacer: true });
+    let colBuf = [];
+    para.forEach(it => {
+      colBuf.push(it);
+      if (colBuf.length >= rowsPerCol) { cols.push({ items: colBuf }); colBuf = []; }
+    });
+    if (colBuf.length) cols.push({ items: colBuf });
+  });
+
+  // Estimate cols per A4 page
+  // Cell width = size * 1.5 (matches CSS); A4 landscape content width ≈ 267mm
+  const cellW = size * 1.5; // px
+  const pageW = 267 * 3.78; // px ≈ 1009px
+  const colsPerPage = Math.max(1, Math.floor(pageW / cellW));
+
+  // Split into pages
+  const pages = [];
+  let pageCols = [];
+  cols.forEach(col => {
+    if (!col.spacer) {
+      pageCols.push(col);
+      if (pageCols.filter(c => !c.spacer).length >= colsPerPage) {
+        pages.push(pageCols); pageCols = [];
+      }
+    } else {
+      pageCols.push(col);
+    }
+  });
+  if (pageCols.some(c => !c.spacer)) pages.push(pageCols);
+
+  // Render pages
+  let globalIdx = 0; // index into items for click handler
+  // Rebuild global index map
+  const flatItems = items.filter(it => !it.isPara);
+
+  const pages_html = pages.map((pageCols, pIdx) => {
+    let gridHTML = `<div class="tb-grid-wrap">`;
+    pageCols.forEach(col => {
+      if (col.spacer) { gridHTML += `<div class="tb-para-gap"></div>`; return; }
+      gridHTML += `<div class="tb-col">`;
+      col.items.forEach(it => {
+        const idx = flatItems.indexOf(it);
+        const tones = ['ˊ','ˇ','ˋ','˙'];
+        let zyBase = '', zyTone = '';
+        if (it.zhuyin) {
+          for (const c of it.zhuyin) { if (tones.includes(c)) zyTone=c; else zyBase+=c; }
+        }
+        const blankCls  = it.blank ? ' tb-blank' : '';
+        const punctCls  = it.isPunct ? ' tb-punct' : '';
+        const charClick = it.isPunct ? '' : `onclick="tbToggleIdx('${type}',${idx})"`;
+        const zyClick   = it.isPunct ? '' : `onclick="tbEditZy('${type}',${idx},event)"`;
+        const zyText    = it.zhuyin || '';
+        const nozyCls   = zyText ? '' : ' tb-nozy';
+        const zyBaseHTML = zyBase ? `<div class="tb-zy-base">${[...zyBase].map(c=>`<span>${c}</span>`).join('')}</div>` : '';
+        const zyLen = [...zyBase].length;
+        const zyToneCls = zyTone === '˙' ? 'light' : zyLen >= 3 ? 'bottom' : '';
+        const zyToneHTML = zyTone ? `<div class="tb-zy-tone${zyToneCls?' '+zyToneCls:''}">${esc(zyTone)}</div>` : '';
+        gridHTML += `<div class="tb-cell${blankCls}${punctCls}">
+          <div class="tb-char" ${charClick}>${it.char}</div>
+          <div class="tb-zy${nozyCls}" ${zyClick}>${zyBaseHTML}${zyToneHTML}</div>
+        </div>`;
+      });
+      gridHTML += `</div>`;
+    });
+    gridHTML += `</div>`;
+
+    return `<div class="ws-paper">
+      <div class="ws-hdr">
+        <div class="ws-title-ed" id="${type}-sheet-title-${pIdx}" contenteditable="true">${esc(document.getElementById(type+'-title').value||'練習單')}</div>
+        <div class="ws-info">
+          <span>班級：__________</span>
+          <span>姓名：__________</span>
+          <span>得分：__________</span>
+        </div>
+      </div>
+      ${gridHTML}
+    </div>`;
+  }).join('');
+
+  document.getElementById(type+'-preview').innerHTML = pages_html || '<div style="color:#aaa;padding:40px">無內容</div>';
+
+  // Sync title edits
+  for (let p = 0; p < pages.length; p++) {
+    const el = document.getElementById(type+'-sheet-title-'+p);
+    if (el) el.addEventListener('input', function() {
+      document.getElementById(type+'-title').value = this.textContent;
+      for (let q = 0; q < pages.length; q++) {
+        const other = document.getElementById(type+'-sheet-title-'+q);
+        if (other && other !== this) other.textContent = this.textContent;
+      }
+    });
+  }
+}
+
+function tbToggleIdx(type, idx) {
+  const items = tbState[type].items.filter(it => !it.isPara);
+  if (idx < 0 || idx >= items.length) return;
+  items[idx].blank = !items[idx].blank;
+  // Update cell in DOM directly
+  const cells = document.querySelectorAll(`#${type}-preview .tb-cell`);
+  let flatI = 0;
+  const allItems = tbState[type].items.filter(it => !it.isPara);
+  document.querySelectorAll(`#${type}-preview .tb-cell`).forEach(cell => {
+    if (cell.classList.contains('tb-punct')) return;
+    // Find the matching cell by its position in the DOM
+  });
+  // Simpler: just re-render
+  const rowsPerCol = parseInt(document.getElementById(type+'-rows').value) || (type==='art'?12:10);
+  tbRenderGrid(type, tbState[type].items, rowsPerCol);
+}
+
+function tbEditZy(type, idx, e) {
+  e.stopPropagation();
+  const items = tbState[type].items.filter(it => !it.isPara);
+  if (idx < 0 || idx >= items.length) return;
+  const it = items[idx];
+  const nz = prompt(`輸入「${it.char}」的注音：`, it.zhuyin || '');
+  if (nz === null) return;
+  it.zhuyin = nz.trim();
+  const rowsPerCol = parseInt(document.getElementById(type+'-rows').value) || 10;
+  tbRenderGrid(type, tbState[type].items, rowsPerCol);
+}
+
+function tbBlankMarked(type) {
+  tbState[type].items.forEach(it => { if (it.isMarked) it.blank = true; });
+  const rowsPerCol = parseInt(document.getElementById(type+'-rows').value) || 10;
+  tbRenderGrid(type, tbState[type].items, rowsPerCol);
+}
+function tbShowAll(type) {
+  tbState[type].items.forEach(it => it.blank = false);
+  const rowsPerCol = parseInt(document.getElementById(type+'-rows').value) || 10;
+  tbRenderGrid(type, tbState[type].items, rowsPerCol);
+}
+
+function genSent() {
+  const raw = document.getElementById('sent-text').value;
+  if (!raw.trim()) { alert('請先輸入內容！'); return; }
+  tbState.sent.items = tbParse(raw);
+  const rows = parseInt(document.getElementById('sent-rows').value) || 10;
+  tbRenderGrid('sent', tbState.sent.items, rows);
+}
+function genArt() {
+  const raw = document.getElementById('art-text').value;
+  if (!raw.trim()) { alert('請先輸入內容！'); return; }
+  tbState.art.items = tbParse(raw);
+  const rows = parseInt(document.getElementById('art-rows').value) || 12;
+  tbRenderGrid('art', tbState.art.items, rows);
+}
+
+// Size sliders for text pages
+['sent','art'].forEach(type => {
+  const slider = document.getElementById(type+'-size-slider');
+  const valEl  = document.getElementById(type+'-size-val');
+  if (!slider) return;
+  slider.addEventListener('input', function() {
+    const sz = parseInt(this.value);
+    tbState[type].size = sz;
+    valEl.textContent = sz + 'px';
+    document.documentElement.style.setProperty('--tb-size', sz+'px');
+    const rows = parseInt(document.getElementById(type+'-rows').value) || 10;
+    if (tbState[type].items.length) tbRenderGrid(type, tbState[type].items, rows);
+  });
+});
+
+/* ─ Utility ─ */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ─ Init ─ */
+ciwLoad();
+</script>
+</body>
+</html>
