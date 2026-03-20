@@ -244,6 +244,8 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 }
 .tb-char:hover { background:#eef2ff; }
 .tb-cell.tb-blank .tb-char { color:transparent; }
+.tb-cell.tb-zy-blank .tb-zy { color:transparent; }
+.tb-col-num { font-size:11px; color:#555; writing-mode:horizontal-tb; text-align:center; padding:2px 0 1px; }
 
 /* ── Zhuyin: 使用 BpmfZihiOnly 專用字型自動排版 ── */
 .tb-zy {
@@ -412,6 +414,7 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
         <label class="cp-lbl">快速操作</label>
         <div class="btn-row">
           <button class="btn btn-sm" onclick="tbBlankMarked('sent')">挖空標記字</button>
+          <button class="btn btn-sm" onclick="tbBlankAllZy('sent')">挖空注音</button>
           <button class="btn btn-sm" onclick="tbShowAll('sent')">全部顯示</button>
         </div>
       </div>
@@ -863,12 +866,15 @@ function tbRenderGrid(type, items, rowsPerCol) {
   const cols = []; // [{items, spacer}]
   paragraphs.forEach((para, pi) => {
     if (pi > 0) cols.push({ spacer: true });
-    let colBuf = [];
+    let colBuf = [], firstCol = true;
     para.forEach(it => {
       colBuf.push(it);
-      if (colBuf.length >= rowsPerCol) { cols.push({ items: colBuf }); colBuf = []; }
+      if (colBuf.length >= rowsPerCol) {
+        cols.push({ items: colBuf, paraNum: firstCol ? pi + 1 : 0 });
+        colBuf = []; firstCol = false;
+      }
     });
-    if (colBuf.length) cols.push({ items: colBuf });
+    if (colBuf.length) cols.push({ items: colBuf, paraNum: firstCol ? pi + 1 : 0 });
   });
 
   // Estimate cols per A4 page
@@ -901,16 +907,18 @@ function tbRenderGrid(type, items, rowsPerCol) {
     let gridHTML = `<div class="tb-grid-wrap">`;
     pageCols.forEach(col => {
       if (col.spacer) { gridHTML += `<div class="tb-para-gap"></div>`; return; }
-      gridHTML += `<div class="tb-col">`;
+      const numLabel = col.paraNum ? `<div class="tb-col-num">${col.paraNum}.</div>` : '';
+      gridHTML += `<div class="tb-col">${numLabel}`;
       col.items.forEach(it => {
         const idx = flatItems.indexOf(it);
         const blankCls  = it.blank ? ' tb-blank' : '';
+        const zyBlankCls = it.zhuyinBlank ? ' tb-zy-blank' : '';
         const punctCls  = it.isPunct ? ' tb-punct' : '';
         const charClick = it.isPunct ? '' : `onclick="tbToggleIdx('${type}',${idx})"`;
-        const zyClick   = it.isPunct ? '' : `onclick="tbEditZy('${type}',${idx},event)"`;
+        const zyClick   = it.isPunct ? '' : `onclick="tbToggleZy('${type}',${idx})" ondblclick="tbEditZy('${type}',${idx},event)"`;
         const zyText    = it.zhuyin || '';
         const nozyCls   = (zyText || it.char) && !it.isPunct ? '' : ' tb-nozy';
-        gridHTML += `<div class="tb-cell${blankCls}${punctCls}">
+        gridHTML += `<div class="tb-cell${blankCls}${zyBlankCls}${punctCls}">
           <div class="tb-char" ${charClick}>${it.char}</div>
           <div class="tb-zy${nozyCls}" ${zyClick}>${esc(it.char)}</div>
         </div>`;
@@ -981,8 +989,20 @@ function tbBlankMarked(type) {
   const rowsPerCol = parseInt(document.getElementById(type+'-rows').value) || 10;
   tbRenderGrid(type, tbState[type].items, rowsPerCol);
 }
+function tbBlankAllZy(type) {
+  tbState[type].items.forEach(it => { if (!it.isPunct && !it.isPara) it.zhuyinBlank = true; });
+  const rowsPerCol = parseInt(document.getElementById(type+'-rows').value) || 10;
+  tbRenderGrid(type, tbState[type].items, rowsPerCol);
+}
+function tbToggleZy(type, idx) {
+  const items = tbState[type].items.filter(it => !it.isPara);
+  if (idx < 0 || idx >= items.length) return;
+  items[idx].zhuyinBlank = !items[idx].zhuyinBlank;
+  const rowsPerCol = parseInt(document.getElementById(type+'-rows').value) || (type==='art'?12:10);
+  tbRenderGrid(type, tbState[type].items, rowsPerCol);
+}
 function tbShowAll(type) {
-  tbState[type].items.forEach(it => it.blank = false);
+  tbState[type].items.forEach(it => { it.blank = false; it.zhuyinBlank = false; });
   const rowsPerCol = parseInt(document.getElementById(type+'-rows').value) || 10;
   tbRenderGrid(type, tbState[type].items, rowsPerCol);
 }
