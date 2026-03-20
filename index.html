@@ -151,7 +151,7 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 .quiz-wrap { display:flex; flex-direction:column; height:calc(210mm - 38mm); }
 .quiz-section {
   writing-mode:vertical-rl; text-orientation:upright;
-  flex:1; display:flex; flex-direction:column; gap:12px;
+  flex:1; display:flex; flex-direction:column; flex-wrap:wrap; gap:12px;
   padding:3mm 0; overflow:hidden;
 }
 .section-divider { height:1px; background:#aaa; flex-shrink:0; }
@@ -179,8 +179,8 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 .char-text.blank { color:transparent; }
 .zhuyin-container {
   display:flex; flex-direction:row; align-items:flex-start;
-  background:#f8f8f8; cursor:pointer;
-  padding:calc(var(--cell-size,45px) * 0.09) calc(var(--cell-size,45px) * 0.02);
+  background:#f8f8f8; cursor:pointer; position:relative;
+  padding:calc(var(--cell-size,45px) * 0.33) calc(var(--cell-size,45px) * 0.02) calc(var(--cell-size,45px) * 0.05);
 }
 .zhuyin-container:hover { background:#fff9c4; }
 .zhuyin-base {
@@ -198,7 +198,7 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
   margin-top:calc(var(--cell-size,45px) * 0.27);
 }
 .zhuyin-tone.three  { margin-top:calc(var(--cell-size,45px) * 0.54); }
-.zhuyin-tone.light  { align-self:flex-start; margin-top:0; }
+.zhuyin-tone.light  { position:absolute; top:calc(var(--cell-size,45px) * 0.16); left:28%; transform:translateX(-50%); margin-top:0; }
 .zhuyin-tone.blank  { color:transparent; }
 
 /* ══ Text exercise cells (句子/文章) ══ */
@@ -325,22 +325,7 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
   </div>
   <div class="fs-body">
     <!-- A4 Preview -->
-    <div class="fs-preview">
-      <div class="ws-paper">
-        <div class="ws-hdr">
-          <div class="ws-title-ed" id="ciwSheetTitle" contenteditable="true">國語圈詞練習單</div>
-          <div class="ws-info">
-            <span>班級：__________</span>
-            <span>姓名：__________</span>
-            <span>得分：__________</span>
-          </div>
-        </div>
-        <div class="quiz-wrap">
-          <div class="quiz-section" id="ciwTop"></div>
-          <div class="section-divider"></div>
-          <div class="quiz-section" id="ciwBottom"></div>
-        </div>
-      </div>
+    <div class="fs-preview" id="ciwPreview">
     </div>
     <!-- Control panel -->
     <div class="fs-ctrl">
@@ -550,15 +535,42 @@ function splitZy(zy, n) {
 }
 
 function ciwRender() {
-  const top=document.getElementById('ciwTop'), bot=document.getElementById('ciwBottom');
-  top.innerHTML=''; bot.innerHTML='';
-  if (!ciwList.length) { top.innerHTML='<div style="writing-mode:horizontal-tb;color:#bbb;padding:30px;font-size:13px">請在右側新增詞彙</div>'; return; }
-  const cols=ciwList.map(v=>Math.ceil(v.word.length/4));
-  const half=cols.reduce((a,b)=>a+b,0)/2;
-  let acc=0, split=0;
-  for (let i=0;i<ciwList.length;i++) { acc+=cols[i]; if (acc>=half) { split=i+1; break; } }
-  if (!split) split=ciwList.length;
-  ciwList.forEach((v,idx) => ciwRenderEntry(v,idx+1,idx,idx<split?top:bot));
+  const preview=document.getElementById('ciwPreview');
+  const titleText=document.getElementById('ciwTitleInput').value;
+  const cellW=ciwSize*1.58, pageW=267*3.78;
+  const entriesPerRow=Math.max(1,Math.floor(pageW/(cellW+12)));
+  const maxWordLen=ciwList.length?Math.max(...ciwList.map(v=>Math.min(v.word.length,4))):2;
+  const quizH=(172-6)*3.78; // 172mm minus 3mm top+bottom padding
+  const rowH=maxWordLen*ciwSize*1.33+20; // +20 for number label
+  const gap=12;
+  const rowsPerPage=Math.max(1,Math.floor((quizH+gap)/(rowH+gap)));
+  const perPage=entriesPerRow*rowsPerPage;
+  preview.innerHTML='';
+  if (!ciwList.length) {
+    const paper=makeCiwPaper(titleText,true);
+    paper.querySelector('.quiz-section').innerHTML='<div style="writing-mode:horizontal-tb;color:#bbb;padding:30px;font-size:13px">請在右側新增詞彙</div>';
+    preview.appendChild(paper); bindCiwTitle(); return;
+  }
+  let i=0,pageNum=0;
+  while(i<ciwList.length){
+    const slice=ciwList.slice(i,i+perPage);
+    const paper=makeCiwPaper(titleText,pageNum===0);
+    const section=paper.querySelector('.quiz-section');
+    slice.forEach((v,j)=>ciwRenderEntry(v,i+j+1,i+j,section));
+    preview.appendChild(paper);
+    i+=perPage; pageNum++;
+  }
+  bindCiwTitle();
+}
+function makeCiwPaper(title,isFirst) {
+  const paper=document.createElement('div'); paper.className='ws-paper';
+  const ta=isFirst?'id="ciwSheetTitle" contenteditable="true"':'';
+  paper.innerHTML=`<div class="ws-hdr"><div class="ws-title-ed" ${ta}>${title}</div><div class="ws-info"><span>班級：__________</span><span>姓名：__________</span><span>得分：__________</span></div></div><div class="quiz-wrap"><div class="quiz-section"></div></div>`;
+  return paper;
+}
+function bindCiwTitle() {
+  const el=document.getElementById('ciwSheetTitle');
+  if(el) el.addEventListener('input',function(){document.getElementById('ciwTitleInput').value=this.textContent;ciwSave();});
 }
 
 function ciwRenderEntry(v,num,idx,target) {
@@ -646,8 +658,7 @@ function ciwLoad(){
   document.documentElement.style.setProperty('--cell-size',ciwSize+'px');
   ciwUpdateList();ciwRender();}catch(e){}
 }
-document.getElementById('ciwTitleInput').addEventListener('input',function(){document.getElementById('ciwSheetTitle').textContent=this.value;ciwSave();});
-document.getElementById('ciwSheetTitle').addEventListener('input',function(){document.getElementById('ciwTitleInput').value=this.textContent;ciwSave();});
+document.getElementById('ciwTitleInput').addEventListener('input',function(){const el=document.getElementById('ciwSheetTitle');if(el)el.textContent=this.value;ciwSave();});
 document.getElementById('ciwCellSlider').addEventListener('input',function(){
   ciwSize=parseInt(this.value);document.getElementById('ciwCellVal').textContent=ciwSize+'px';
   document.documentElement.style.setProperty('--cell-size',ciwSize+'px');ciwRender();ciwSave();
