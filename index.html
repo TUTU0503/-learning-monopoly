@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>國語小高手</title>
+<title>學習大富翁</title>
 <style>
 @font-face {
   font-family: 'BpmfZihiOnly';
@@ -23,6 +23,38 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 }
 .home-header h1 { font-size:2rem; font-weight:700; letter-spacing:3px; }
 .home-header p  { opacity:.85; margin-top:.4rem; }
+
+/* Subject categories */
+.subject-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:1.5rem; max-width:700px; margin:2.5rem auto 0;
+  padding:0 1.5rem;
+}
+.subject-card {
+  background:white; border-radius:20px; padding:2rem 1.5rem;
+  cursor:pointer; text-align:center; border-top:5px solid transparent;
+  box-shadow:0 4px 18px rgba(0,0,0,.08);
+  transition:transform .22s,box-shadow .22s;
+}
+.subject-card:hover { transform:translateY(-6px); box-shadow:0 14px 32px rgba(0,0,0,.14); }
+.subject-card.s-chinese { border-color:#4f6ae8; }
+.subject-card.s-english { border-color:#059669; }
+.subject-card.s-math    { border-color:#d97706; }
+.subject-card .icon  { font-size:2.8rem; margin-bottom:.7rem; }
+.subject-card .label { font-size:1.4rem; font-weight:700; margin-bottom:.4rem; }
+.subject-card .desc  { font-size:.9rem; color:#666; line-height:1.65; }
+
+/* Sub-page: tool list under a subject */
+.subject-tools-page { display:none; flex-direction:column; min-height:100vh; }
+.subject-tools-page.active { display:flex; }
+.subject-tools-header {
+  background:linear-gradient(135deg,#4f6ae8,#7c3aed);
+  color:white; padding:.8rem 1.5rem;
+  display:flex; align-items:center; gap:1rem;
+  box-shadow:0 3px 14px rgba(79,106,232,.4);
+}
+.subject-tools-header h2 { font-size:1.2rem; font-weight:700; letter-spacing:2px; }
+
 .home-grid {
   display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
   gap:1.5rem; max-width:880px; margin:2.5rem auto;
@@ -297,8 +329,32 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 <!-- ══════════ HOME ══════════ -->
 <div id="home-page">
   <div class="home-header">
-    <h1>📚 國語小高手</h1>
-    <p>圈詞填空・句子填空・文章填空　出題 × 練習 × 列印</p>
+    <h1>🎲 學習大富翁</h1>
+  </div>
+  <div class="subject-grid">
+    <div class="subject-card s-chinese" onclick="showSubject('chinese')">
+      <div class="icon">📖</div>
+      <div class="label">國語</div>
+      <div class="desc">圈詞填空・句子填空・文章填空</div>
+    </div>
+    <div class="subject-card s-english" onclick="showSubject('english')">
+      <div class="icon">🔤</div>
+      <div class="label">英文</div>
+      <div class="desc">即將推出</div>
+    </div>
+    <div class="subject-card s-math" onclick="showSubject('math')">
+      <div class="icon">🔢</div>
+      <div class="label">數學</div>
+      <div class="desc">即將推出</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 國語 工具列表 ══════════ -->
+<div id="subject-chinese-page" class="subject-tools-page">
+  <div class="subject-tools-header">
+    <button class="home-back-btn" onclick="showHome()">← 首頁</button>
+    <h2>📖 國語</h2>
   </div>
   <div class="home-grid">
     <div class="home-card c1" onclick="showPage('ciw')">
@@ -322,7 +378,7 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 <!-- ══════════ 圈詞填空 ══════════ -->
 <div id="ciw-page" class="fs-page">
   <div class="fs-topbar">
-    <button class="home-back-btn" onclick="showHome()">← 首頁</button>
+    <button class="home-back-btn" onclick="showSubject('chinese')">← 國語</button>
     <span class="fs-topbar-title">🔤 圈詞填空</span>
   </div>
   <div class="fs-body">
@@ -379,7 +435,7 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 <!-- ══════════ 句子填空 ══════════ -->
 <div id="sent-page" class="fs-page">
   <div class="fs-topbar">
-    <button class="home-back-btn" onclick="showHome()">← 首頁</button>
+    <button class="home-back-btn" onclick="showSubject('chinese')">← 國語</button>
     <span class="fs-topbar-title">📝 句子填空</span>
   </div>
   <div class="fs-body">
@@ -435,7 +491,7 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 <!-- ══════════ 文章填空 ══════════ -->
 <div id="art-page" class="fs-page">
   <div class="fs-topbar">
-    <button class="home-back-btn" onclick="showHome()">← 首頁</button>
+    <button class="home-back-btn" onclick="showSubject('chinese')">← 國語</button>
     <span class="fs-topbar-title">📖 文章填空</span>
   </div>
   <div class="fs-body">
@@ -494,8 +550,15 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 function showHome() {
   document.getElementById('home-page').style.display = '';
   document.querySelectorAll('.fs-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.subject-tools-page').forEach(p => p.classList.remove('active'));
+}
+function showSubject(subject) {
+  document.getElementById('home-page').style.display = 'none';
+  document.querySelectorAll('.subject-tools-page').forEach(p => p.classList.remove('active'));
+  document.getElementById('subject-' + subject + '-page').classList.add('active');
 }
 function showPage(id) {
+  document.querySelectorAll('.subject-tools-page').forEach(p => p.classList.remove('active'));
   document.getElementById('home-page').style.display = 'none';
   document.querySelectorAll('.fs-page').forEach(p => p.classList.remove('active'));
   document.getElementById(id + '-page').classList.add('active');
