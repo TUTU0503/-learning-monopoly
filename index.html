@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>國語小高手</title>
 <style>
+@font-face {
+  font-family: 'BpmfZihiOnly';
+  src: url('BpmfZihiOnly-R.ttf') format('truetype');
+  font-weight: normal; font-style: normal;
+}
 /* ══ Reset ══ */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-serif; background:#eef2fb; color:#333; }
@@ -194,10 +199,10 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 /* ── Character cell: all cells SAME width for aligned columns ── */
 .tb-cell {
   display:grid;
-  grid-template-columns: 1fr calc(var(--tb-size,38px) * 0.46);
+  grid-template-columns: 1fr calc(var(--tb-size,38px) * 0.52);
   border:1.5px solid #bbb; background:white;
   cursor:default; user-select:none;
-  width: calc(var(--tb-size,38px) * 1.46);
+  width: calc(var(--tb-size,38px) * 1.52);
   height: calc(var(--tb-size,38px) * 1.2);
   writing-mode:horizontal-tb; overflow:hidden;
   transition:border-color .15s;
@@ -227,18 +232,15 @@ body { font-family: 'Microsoft JhengHei','微軟正黑體','PingFang TC',sans-se
 .tb-char:hover { background:#eef2ff; }
 .tb-cell.tb-blank .tb-char { color:transparent; }
 
-/* ── Zhuyin: base 垂直疊排，聲調在右側 ── */
+/* ── Zhuyin: 使用 BpmfZihiOnly 專用字型自動排版 ── */
 .tb-zy {
-  display:flex; flex-direction:row; align-items:stretch; justify-content:center;
-  font-size: calc(var(--tb-size,38px) * 0.3);
-  line-height:1.15; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+  font-family: 'BpmfZihiOnly', sans-serif;
+  font-size: calc(var(--tb-size,38px) * 0.58);
+  line-height:1; font-weight:normal;
   color:#333; background:#f8f8f8;
   overflow:hidden; cursor:pointer; visibility:visible;
 }
-.tb-zy-base { display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; }
-.tb-zy-tone { display:flex; font-size: calc(var(--tb-size,38px) * 0.4); line-height:1; align-items:center; }
-.tb-zy-tone.bottom { align-items:flex-end; }
-.tb-zy-tone.light  { align-items:flex-start; }
 .tb-zy:hover { background:#fff9c4; }
 .tb-nozy { visibility:hidden; cursor:pointer; }
 .tb-nozy:hover { visibility:visible; background:#fff3cd; }
@@ -873,24 +875,15 @@ function tbRenderGrid(type, items, rowsPerCol) {
       gridHTML += `<div class="tb-col">`;
       col.items.forEach(it => {
         const idx = flatItems.indexOf(it);
-        const tones = ['ˊ','ˇ','ˋ','˙'];
-        let zyBase = '', zyTone = '';
-        if (it.zhuyin) {
-          for (const c of it.zhuyin) { if (tones.includes(c)) zyTone=c; else zyBase+=c; }
-        }
         const blankCls  = it.blank ? ' tb-blank' : '';
         const punctCls  = it.isPunct ? ' tb-punct' : '';
         const charClick = it.isPunct ? '' : `onclick="tbToggleIdx('${type}',${idx})"`;
         const zyClick   = it.isPunct ? '' : `onclick="tbEditZy('${type}',${idx},event)"`;
         const zyText    = it.zhuyin || '';
-        const nozyCls   = zyText ? '' : ' tb-nozy';
-        const zyBaseHTML = zyBase ? `<div class="tb-zy-base">${[...zyBase].map(c=>`<span>${c}</span>`).join('')}</div>` : '';
-        const zyLen = [...zyBase].length;
-        const zyToneCls = zyTone === '˙' ? 'light' : zyLen >= 3 ? 'bottom' : '';
-        const zyToneHTML = zyTone ? `<div class="tb-zy-tone${zyToneCls?' '+zyToneCls:''}">${esc(zyTone)}</div>` : '';
+        const nozyCls   = (zyText || it.char) && !it.isPunct ? '' : ' tb-nozy';
         gridHTML += `<div class="tb-cell${blankCls}${punctCls}">
           <div class="tb-char" ${charClick}>${it.char}</div>
-          <div class="tb-zy${nozyCls}" ${zyClick}>${zyBaseHTML}${zyToneHTML}</div>
+          <div class="tb-zy${nozyCls}" ${zyClick}>${esc(it.char)}</div>
         </div>`;
       });
       gridHTML += `</div>`;
